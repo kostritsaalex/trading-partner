@@ -22,8 +22,7 @@ Apply every cap that fits; the lowest one wins.
 
 - **R:R to take 1 below 1.5** (net when every applicable cost is evidenced and inside it, else
   `gross of <the named costs>`): at
-  most 3. An applicable unknown cost makes the fill limit provisional and caps a setup otherwise
-  eligible for TAKE at WAIT until it is checked; an invalidated setup keeps AVOID or STRONG AVOID
+  most 3. Unknown financing or commission does not cap; the ratio is labelled `gross of <costs>`
   (`SKILL.md`, section 5).
 - **Against the controlling trend without a confirmed reversal**: at most 3 (see "Trend").
 - **Release in the exposure window** (see "Events"): at most 3, or WAIT.
@@ -68,12 +67,12 @@ answer carries only fetched data.
 SETUP REVIEW · EURUSD · M15 · LONG
 Time:     2026-12-17 11:12 Kyiv
 Price:    1.08531 at review (OANDA:EURUSD, bar reference M1 opened 11:11 Kyiv, age at most 1 min, limit 15 min; bid/ask snapshot 1.08530/1.08532, time not verified)
-Style:    swing
+Style:    swing, D1 trend and a hold to Friday's close
 Mode:     Review
 Reviewer: Opus
 
 VERDICT: 3/5 · RISKY
-Take it? WAIT: US CPI at 15:30 Kyiv tomorrow is inside the holding window, and financing over tonight's rollover is unknown. Re-rate after the release, or re-rate a plan that is flat by 15:00 Kyiv on that shorter window once financing is checked; then TAKE only for a fill above 1.08390 and at or below 1.08538 minus the financing (0.0001 per pip), on the ask
+Take it? WAIT: US CPI at 15:30 Kyiv tomorrow is inside the holding window. Re-rate after the release, or re-rate a plan that is flat by 15:00 Kyiv on that shorter window; then TAKE only for a fresh ask above 1.08390 and at or below 1.08538
 Confidence: medium
 
 LEVELS
@@ -82,7 +81,7 @@ Stop:    1.08390 (1.1 ATR14 M15), below the 08:00 swing low that the retest must
 Take 1:  1.08760, last confirmed H4 swing high
 Take 2:  1.08950, prior week high
 R:R T1:  1.61 gross of financing (basis: ask snapshot 1.08532, spread inside it: 22.8 / 14.2; financing over the rollover not evidenced)
-Fill limit: 1.08538 on the ask, provisional ceiling before financing. Valid asks after financing is checked: above 1.08390 and at or below 1.08538 minus the financing (0.0001 per pip), rounded down to the price tick
+Fill limit: 1.08538 on the ask, valid asks above 1.08390 and at or below 1.08538, gross of financing
 
 WHY
 - D1 up: higher swing highs and lows since 2026-12-09; H4 up, last confirmed swing low 1.08240.
@@ -91,7 +90,7 @@ WHY
 AGAINST
 - US CPI inside the holding window caps the score at 3.
 - Take 1 sits under the H4 swing high, where the last two rallies stalled.
-- Financing over the rollover is not evidenced. At the snapshot ask 1.08532 it has 0.6 pips of room; every pip of it lowers the ask limit 1.08538 by a pip.
+- Financing over the rollover is not included. The snapshot ask 1.08532 has 0.6 pips of room to the limit, so a small swap does not change the verdict.
 - Calendar completeness is not guaranteed; an unlisted release is possible.
 
 CHECKED
@@ -104,5 +103,5 @@ INVALIDATION
 An M15 close below 1.08390.
 
 COMMENT
-Good structure, but the release and an unchecked financing cost decide it. Wait: re-rate after CPI, or check financing, re-rate a plan flat by 15:00 Kyiv, and buy only on a fresh ask above 1.08390 and at or below 1.08538 minus the financing.
+Good structure, but CPI decides it. Wait: re-rate after the release, or re-rate a plan flat by 15:00 Kyiv and buy only on a fresh ask above 1.08390 and at or below 1.08538.
 ```

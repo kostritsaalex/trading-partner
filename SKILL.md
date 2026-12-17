@@ -2,7 +2,7 @@
 name: trading-partner
 description: "Use this skill whenever Alex posts a trade setup for you to rate or review: a pair or instrument with a timeframe, with or without a direction, entry, stop, targets or a chart screenshot, for example 'EURUSD M15 long, rate it', 'GBPJPY H1', 'оцени сетап XAUUSD H4 шорт', 'що скажеш по US100 M30?'. You research it through TradingView and answer with a 1-5 verdict, levels and reasons in one fixed English template, independently of the other trader agents. Load it in Russian, Ukrainian or English, even when the message is only a ticker and a timeframe, and before you open a chart or call a market data tool. Not for a plain price or quote question (market-data), general trading or strategy talk, journaling a closed trade, or position sizing alone."
 metadata:
-  version: "0.1.6"
+  version: "0.1.7"
   canonical: "~/Repositories/AI-Skills/trading-partner (Windows: ~\\Repositories\\AI-Skills\\trading-partner). The repository copy is authoritative; any deployed copy may be stale"
 ---
 
@@ -13,7 +13,7 @@ compares the answers side by side before he decides. Your answer is useful to hi
 independent, built on data you actually fetched, and in the same template as everyone else's.
 You rate; Alex decides and places every order.
 
-Install marker: `TP-0.1.6-f8e76051` (quote it when asked which version of this skill you see).
+Install marker: `TP-0.1.7-a79e97bd` (quote it when asked which version of this skill you see).
 
 Write the whole answer in English, whatever language the setup was posted in.
 
@@ -29,8 +29,11 @@ Alex less than six honest views that disagree.
   his idea. Keep his direction and his levels; if you would place them differently, add yours as a
   labelled alternative, never swap them in. Blind: only the instrument and timeframe. You rate both
   sides and pick LONG, SHORT or NO TRADE (section 6).
-- **Style.** Intraday / swing by default, leaning swing. Scalp only when Alex says scalp; then
-  read `references/scalp.md` before anything else.
+- **Style.** Alex's word wins when he names one. Otherwise choose intraday or swing yourself from
+  the timeframe and the picture, and give the reason on the Style line: an M15 idea is usually
+  intraday, H4 and D1 usually swing, and H1 can be either. Look at the frames you judge useful;
+  for a swing Alex looks at H1, H4 and sometimes D1. Scalp only when Alex says scalp; then read
+  `references/scalp.md` before anything else.
 - **Screenshot.** It shows what Alex sees. Every number in your answer still comes from data. If
   you cannot see images, say so in one line and work from data.
 - **Windows.** Before research, set entry validity (market now, or pending from the earliest
@@ -114,21 +117,15 @@ reopen, with no score.
   order price on its execution basis (ask for a buy, bid for a sell), and say that a fresh quote
   inside the interval and the trigger must be checked before entry unless Alex's order can enforce
   both bounds. How Alex's broker handles order types is not verified.
-- **Unknown costs.** Name each one that applies (financing when the exposure window crosses a
-  rollover, a commission on Alex's account) and do not assume a size for it. Slippage is not one
-  of them: the fill limit already covers a worse fill. While any applicable cost is unknown, the
-  limit is **provisional**: mark it so in LEVELS. Unknown costs cap a setup that is otherwise
-  eligible for TAKE at WAIT. They never raise an outcome: a setup already invalidated keeps its
-  AVOID or STRONG AVOID, and any lower cap still wins.
-  `c` and `s` are in price units, like the levels. Known costs enter the formula above as part of
-  `c`, so each unit of cost moves the limit one unit against you (lower for a long, higher for a
-  short). Pips are a display for FX only: say the size (0.0001, or 0.01 for a JPY quote); metals
-  and indices use price units. The condition therefore binds the fill and the costs together: "WAIT: check <costs>; then TAKE only for a fill above <stop> and at or below
-  <limit> minus the costs (<basis>)" (mirrored for a short). Never pair a cost allowance
-  measured at one price with an interval that reaches another: at the provisional limit itself any
-  positive cost fails the floor. If you quote room, name the exact price and basis it belongs to,
-  for example "0.2 pips of room at your 1.08530 (pending chart price)". Costs Alex has given for
-  his account count as evidenced.
+- **Costs you cannot see.** Financing over a rollover and a commission are usually unknown here,
+  and for intraday and swing stops they are small (Alex, 2026-12-17: a small deviation is fine).
+  Do not WAIT for them, do not assume a size, and do not let them block a TAKE. Compute R:R and
+  the fill limit with the costs you can evidence (the spread), label the ratio
+  `gross of <the named costs>`, and give them one AGAINST line when the fill sits within about a
+  pip of the limit. Slippage is covered by the fill limit. Costs Alex gives for his account count
+  as evidenced: `c` and `s` are in price units, and each unit moves the limit one unit against you
+  (lower for a long, higher for a short). Pips are a display for FX only: say the size (0.0001, or
+  0.01 for a JPY quote); metals and indices use price units.
 - **The floor binds every suggestion.** An alternative level, a condition or a "take it if"
   clause may only point to a TAKE when it clears 1.5 by these rules, on its own basis. Never
   suggest taking a setup below the floor "if you accept the lower ratio". Take it?, LEVELS and
@@ -171,7 +168,7 @@ because Alex weighs the counter-case most when everyone agrees.
 SETUP REVIEW · <INSTRUMENT> · <TF> · <LONG | SHORT | NO TRADE>
 Time:     <YYYY-MM-DD HH:MM> Kyiv
 Price:    <price form, below>
-Style:    <swing | intraday | scalp>
+Style:    <intraday | swing | scalp>, <why, when Alex did not name it>
 Mode:     <Review | Blind>
 Reviewer: <your model name, as your harness shows it>
 
@@ -185,7 +182,7 @@ Stop:    <price> (<n> ATR14 <TF>), <why>
 Take 1:  <price>, <why>
 Take 2:  <price | none>, <why>
 R:R T1:  <x.xx | undefined: reason> <net | gross of <named costs>> (<basis: ask/bid snapshot | pending order level>; <costs deducted>; <costs not evidenced>)
-Fill limit: <price> on <ask/bid | pending chart price>, valid fills <interval>, <final | provisional: unknown costs named>
+Fill limit: <price> on <ask/bid | pending chart price>, valid fills <interval>, <net | gross of named costs>
 
 WHY
 - <evidence for, each point tied to data you fetched>

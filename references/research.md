@@ -10,8 +10,8 @@ and which feed to use (OANDA first).
 |---|---|---|
 | 1. Required | The exact symbol and feed; `close`, `bid`, `ask`, `update_mode`, `update_time` | `tv-get-symbol-data` with `columns=["close","bid","ask","update_mode","update_time"]` |
 | 1. Required | Price age: the latest M1 bars of the same symbol (M5 if M1 is not available), a few bars | `tv-get-ohlcv`, see "Freshness" |
-| 1. Required | Bars on the signal TF and the controlling higher TF: intraday H1 and H4, swing H4 and D1, scalp M15 and H1 (`references/scalp.md`); add W1 when a weekly level bounds the trade. About 150 bars each | `tv-get-ohlcv`; reuse the same bars for structure, levels and ATR(14) |
-| 1. Required | Mark: trigger, invalidation, nearest opposing level, prior day and week high and low, session levels; compare the distance to take 1 with the recent daily range | from the bars above, no extra calls |
+| 1. Required | Bars on the signal TF and the controlling higher TF (intraday H4, swing D1, scalp H1: `references/scalp.md`), plus any other frame you judge useful (M15, H1, H4, D1; W1 when a weekly level bounds the trade). About 150 bars each | `tv-get-ohlcv`; reuse the same bars for structure, levels and ATR(14) |
+| 1. Required | Mark: trigger, invalidation, nearest opposing level, prior day and week high and low; the current session (Asia, London, New York) and how near its open or close is, in words, with no price taken from a session name; compare the distance to take 1 with the recent daily range | from the bars above, no extra calls |
 | 2. Required | Calendar over the exposure window, one call per leg (EURUSD: EU/EUR, then US/USD; gold and US indices: US/USD); add a named outside event only when it drives the trade | `tv-get-economic-calendar`, see "Calendar coverage" |
 | 3. When warranted | Unscheduled news: a large unexplained move, a named catalyst, or a gap | `tv-get-news` for the symbol, `limit` 5 to 10; `tv-get-news-story` only if a headline would change the verdict |
 | 4. Optional | One context check tied to the thesis: DXY for USD pairs (`TVC:DXY`), a related pair, or VIX (`TVC:VIX`) only for an equity-risk thesis with a plausible FX link | one batch call where possible |
@@ -30,8 +30,9 @@ answer per leg over the whole window counts as coverage, and he accepts the resi
    exposure window in UTC (RFC3339), `min_importance=0` (medium and high; -1 is all, 1 is high only). The calendar reaches about 31 days
    forward; a window past that is a gap.
 2. The leg is **covered** when its call returned `status` `ok` for exactly that window. Its events
-   inside the window with `importance` 1 (high) are the ones that cap; list `importance` 0
-   (medium) in CHECKED, and let it cap only if Alex named that release. None: write "verified empty
+   inside the window with `importance` 1 (high) are the ones that cap; `importance` 0 (medium)
+   does not cap and need not be listed, unless Alex named that release (Alex, 2026-12-17: only
+   high-impact news matters). None: write "verified empty
    (provider answer)" for that leg in CHECKED.
 3. A failed call, a `status` other than `ok`, a missing leg, or a window shorter than the exposure
    window: coverage for that leg is **not proven**, and the verdict is UNRATED (`SKILL.md`,
@@ -72,6 +73,6 @@ timestamps is not verified (README, Measurements), so it does not prove the age 
 - Deduct each evidenced cost once, on the basis in `SKILL.md`, section 5: the bid/ask side for a
   market-now entry (the spread is already in it), the order level for a pending one.
 - Financing matters only when the holding window crosses the daily rollover; commission and slippage only where a source or Alex gives them.
-- Unknown costs: name them beside the fill limit (`SKILL.md`, section 5). Each unit of them (in
-  price) moves the limit one unit against Alex. Do not assume a size; where Alex has given his account's
-  commission or swap, use it as evidenced.
+- Costs you cannot see (financing, commission): they do not block a rating; label the ratio
+  `gross of <costs>` (`SKILL.md`, section 5). Where Alex has given his account's commission or
+  swap, use it as evidenced.
