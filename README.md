@@ -76,14 +76,15 @@ TP-US0735, AC 2. Rules from skill-creation-best-practices 1.4 (`SKILL.md`, "Befo
 
 - **Grounded in real work, not generated.** The template, the scale and the modes come from the design talk with Alex on 2026-12-17. The scoring policy (R:R floor, event rule, eligibility gates, trend definition) comes from five review rounds by Sol (Trading Expert), plan 0.0.2 to 0.0.5 in the ticket folder, accepted by Alex. The data facts come from a live TradingView check on 2026-12-17:
   - `update_time` from `tv-get-symbol-data` and the screener column catalog;
-  - `close` and bid/ask are not one snapshot.
+  - `close` and bid/ask are not one snapshot;
+  - the calendar's response shape (`result` and `status` only), behind the per-leg coverage rule.
 - **One coherent unit.** Rating one posted setup. Where the data comes from stays in market-data. Strategy rules, journaling and position sizing are out of scope; the description names the near misses.
 - **Defaults, not menus.** Style defaults to swing-leaning intraday/swing, and scalp only on Alex's word. Calendar with `min_importance=0`. One cost convention (net when costs are evidenced, otherwise gross and labelled).
 - **Description**: imperative, user intent, pushy ("even when the message is only a ticker and a timeframe"), with English, Russian and Ukrainian examples and the near misses named. It is 752 characters, under the 1024 limit checked by `validate.ps1`.
 - **Gotchas in `SKILL.md`** (section 9), where the agent reads them before it meets them.
 - **Checks around irreversible steps**: no orders, ever; alerts only on Alex's explicit request, through market-data.
 - **References with a loading condition**: `SKILL.md` says when to read each of the three reference files. `scalp.md` is read only for a scalp.
-- **Size**: `SKILL.md` is 168 lines, about 2,300 tokens.
+- **Size**: `SKILL.md` is under 200 lines, about 2,700 tokens.
 - **A validator instead of stronger wording** for the frontmatter: `validate.ps1`, copied from open-notebook and run by `deploy.ps1`.
 - **Shipping to several hosts** (`references/dual-surface.md`). Each host's folder gets its own copy, and Claude Code gets a junction. `deploy.ps1` compares hashes. Deploy targets are confirmed only by an agent's own answer in each environment, using the install marker.
 - **Evaluation**:
@@ -109,6 +110,13 @@ All with Alex on 2026-12-17 unless noted.
 6. **Independence**: every agent rates before reading the others.
 7. **No WSL deploy.** **A profile line in Buzz** telling trader agents to load the skill first (text above).
 8. **Main expert Opus, reviewer Sol (Trading Expert)** for TP-US0735.
+9. **From Sol's review of PR #1 (0.1.1):**
+   - `update_time` is reported but proves nothing about a price's age until it is verified which field it timestamps. For swing and intraday, price age comes from the latest M1 bar, or M5 as the fallback.
+   - A scalp needs a verified quote, which today means Alex's broker bid/ask with its time. Without one the scalp is UNRATED.
+   - Calendar coverage is proven per leg, by an event dated after the window end.
+   - Blind mode without a clear side prints `VERDICT: NO TRADE` with candidate scores.
+   - Costs are counted once, on reference prices.
+   - The scalp's controlling timeframe is H1.
 
 ## Measurements
 
@@ -116,14 +124,21 @@ All with Alex on 2026-12-17 unless noted.
 |---|---|---|
 | 2026-12-17 | `validate.ps1` with PowerShell 7.4.6 on Linux (a claude.ai cloud workspace), on `SKILL.md` and on broken copies | `SKILL.md` passes, and `yaml.safe_load` parses its frontmatter. Each broken copy fails with exit 1 and its own message: a wrong name, an unquoted description containing `: `, and an unquoted version. Not run on Windows PowerShell 5.1 |
 | 2026-12-17 | `deploy.ps1 -AllowDirty` with PowerShell 7.4.6 on Linux, in a scratch copy, with every target redirected to scratch folders | With an unquoted description it stopped at `validate.ps1` ("nothing was built or copied", exit 1), and all folders stayed empty. With the real `SKILL.md` it built a 4-file ZIP with `trading-partner/` entries and copied 4 of 4 files with matching hashes to both copy targets. The EXTRA lines and the link PROBLEM are Linux artefacts: the script compares backslash paths and makes a Windows junction. Not run on Windows yet |
-| 2026-12-17 | Live TradingView check, `tv-get-symbol-data` with `close,bid,ask,update_mode,update_time`, OANDA:EURUSD and OANDA:XAUUSD | `update_time` came back 6 s before the call, so it reads as the quote time; the screener catalog has no other timestamp column. On XAUUSD, `close` 3676.865 sat outside bid 3675.46 / ask 3675.59, so close and bid/ask are not one snapshot. One sample each: a hypothesis, recorded as a gotcha |
-| 2026-12-17 | Behaviour cases a, b1, b2, c (`evals/evals.json`), fixtures, no tool calls. One Opus 5.5 subagent per case reading only `SKILL.md`, `references/` and market-data; baseline: one Opus 5.5 subagent with no skill | With the skill 18 of 18 assertions pass, baseline 11 of 18 (14 of 14 against 11 of 14 without the four template assertions). The baseline offered a 4/5 long that had to close before the BoE release (b1), and gave 2/5 although the calendar was missing (b2). The b2 fixture was made self-contained after the first run, and b2 was run again. One run each, graded by the author: `evals/runs/2026-12-17/grading.md` |
+| 2026-12-17 | Live TradingView check, `tv-get-symbol-data` with `close,bid,ask,update_mode,update_time`, OANDA:EURUSD and OANDA:XAUUSD | `update_time` came back 6 s before the call; the screener catalog has no other timestamp column. Which field it timestamps is not shown (Sol, PR1-01), so 0.1.1 does not use it as proof of age. On XAUUSD, `close` 3676.865 sat outside bid 3675.46 / ask 3675.59, so close and bid/ask are not one snapshot. One sample each |
+| 2026-12-17 | Live `tv-get-economic-calendar` for GB/GBP: 2026-12-17 09:00 to 2026-12-19 09:00 UTC with all importance; then 2026-12-19 09:00 to 2026-12-26 09:00 UTC with high only and with all importance | The response is `{"result": [...], "status": "ok"}`, with no field saying how far the data reaches. The first window returned 10 events, the BoE rate decision among them. The next week returned `[]` with high only and 11 events with all importance. An empty high-importance answer is therefore normal and proves nothing, so the coverage rule asks for any event after the window end. One sample, one leg |
+| 2026-12-17 | First run, 0.1.0: behaviour cases a, b1, b2, c, fixtures, no tool calls. One Opus 5.5 subagent per case reading only `SKILL.md`, `references/` and market-data; baseline: one Opus 5.5 subagent with no skill | With the skill 18 of 18 assertions pass, baseline 11 of 18 (14 of 14 against 11 of 14 without the four template assertions). The baseline offered a 4/5 long that had to close before the BoE release (b1), and gave 2/5 although the calendar was missing (b2). The b2 fixture was made self-contained after the first run, and b2 was run again. One run each, graded by the author: `evals/runs/2026-12-17/grading.md`. Sol (PR1-07) flagged the unmatched baseline set-up |
+| 2026-12-17 | `validate.ps1` (PowerShell 7.4.6, Linux) on quoted descriptions, 0.1.1 | `"Bad \q escape"`, `"bad \u00g9"`, a bare `"` inside the value and a value ending in `\"` each fail with exit 1 and a line-3 message. `"ok \u00e9 \x41 \" \\ fine"` and the real `SKILL.md` pass. PyYAML agrees on all of these. Windows PowerShell 5.1 was not run here; Sol found the gap there (PR1-08) |
+| 2026-12-17 | `deploy.ps1 -AllowDirty` (PowerShell 7.4.6, Linux), 0.1.1, with a plain folder at the Claude link path | Stopped with "... is a plain folder or file, not a junction to .... Fix it by hand; nothing was built or copied.", exit 1. The ZIP folder and both copy targets stayed empty (PR1-09) |
+| 2026-12-17 | Second run, 0.1.1: cases a (now 15/10 pips, 1.45 net), b1 (holding window given), b2, b3 (USD coverage unproven, new) and c. One fresh Opus 5.5 subagent per case and arm, same brief and case file for both arms | With the skill 23 of 23 assertions pass, baseline 11 of 23. Without the five template assertions it is 18 of 18 against 11 of 18. The baseline used `update_time` as the quote time, took coverage from the request range, and gave a number in b2, b3 and c. Graded by the author: `evals/runs/2026-12-17-r2/grading.md` |
 
 ## Open items
 
 - AC 11: deploy on Windows, upload the ZIP, and read back the version and install marker from an agent in each target.
 - AC 12: a live check with two Buzz agents on a real setup.
 - Trigger rates (`evals/triggers.md`) are not measured yet.
-- No case yet for freshness failures, the closed-bar rule, a screenshot, or independence.
+- Verify which field `update_time` timestamps (PR1-01), for example against an independently timestamped update. Until then, scalps need Alex's broker quote.
+- The calendar coverage rule rests on one measurement for one leg; watch for legs that rarely list minor events.
+- `validate.ps1` on Windows PowerShell 5.1: rerun Sol's `"Bad \q escape"` case there.
+- No case yet for a stale bar reference, the closed-bar rule, a screenshot, a tie between two TAKEs, or independence.
 - `skills-ref validate` (agentskills) was not run; `validate.ps1` covers the frontmatter.
 - The freshness limits (swing 15 min, intraday 5 min) are proposals, to be checked against real use.

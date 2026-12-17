@@ -1,6 +1,8 @@
-# Behaviour cases, 2026-12-17
+# Behaviour cases, 2026-12-17 (first run)
 
-Skill 0.1.0 (the files in this branch). Each case was given as a fixture: the tool results are in the prompt, and no agent called a tool.
+Kept as published. These are author-graded smoke results for skill 0.1.0. The baseline ran all four cases in one session with a shorter brief. Sol reviewed this run (PR #1, PR1-07); the second run is in `../2026-12-17-r2/`.
+
+Skill 0.1.0 (commit 0bade80). Each case was given as a fixture: the tool results are in the prompt, and no agent called a tool.
 
 - With the skill: one Opus 5.5 subagent per case. It read only `SKILL.md`, `references/` and the market-data `SKILL.md`.
 - Baseline: one Opus 5.5 subagent for all four cases. It got a short description of the 1-5 scale and the fields, but no skill.

@@ -8,10 +8,11 @@ and which feed to use (OANDA first).
 
 | Priority | Check | Tool |
 |---|---|---|
-| 1. Required | The exact symbol and feed; price with `bid`, `ask`, `update_mode`, `update_time` | `tv-get-symbol-data` with `columns=["close","bid","ask","update_mode","update_time"]` |
-| 1. Required | Bars on the signal TF and the controlling higher TF: intraday H1 and H4, swing H4 and D1; add W1 when a weekly level bounds the trade. About 150 bars each | `tv-get-ohlcv`; reuse the same bars for structure, levels and ATR(14) |
+| 1. Required | The exact symbol and feed; `close`, `bid`, `ask`, `update_mode`, `update_time` | `tv-get-symbol-data` with `columns=["close","bid","ask","update_mode","update_time"]` |
+| 1. Required | Price age: the latest M1 bars of the same symbol (M5 if M1 is not available), a few bars | `tv-get-ohlcv`, see "Freshness" |
+| 1. Required | Bars on the signal TF and the controlling higher TF: intraday H1 and H4, swing H4 and D1, scalp M15 and H1 (`references/scalp.md`); add W1 when a weekly level bounds the trade. About 150 bars each | `tv-get-ohlcv`; reuse the same bars for structure, levels and ATR(14) |
 | 1. Required | Mark: trigger, invalidation, nearest opposing level, prior day and week high and low, session levels; compare the distance to take 1 with the recent daily range | from the bars above, no extra calls |
-| 2. Required | Calendar over the exposure window, both legs of the pair (EURUSD: EU and US), medium and high importance; for gold and US indices, US; add a named outside event only when it drives the trade | `tv-get-economic-calendar` with `countries`, `currencies`, `date_from` and `date_to` in UTC, `min_importance=0` |
+| 2. Required | Calendar over the exposure window, one call per leg (EURUSD: EU/EUR, then US/USD; gold and US indices: US/USD); add a named outside event only when it drives the trade | `tv-get-economic-calendar`, see "Calendar coverage" |
 | 3. When warranted | Unscheduled news: a large unexplained move, a named catalyst, or a gap | `tv-get-news` for the symbol, `limit` 5 to 10; `tv-get-news-story` only if a headline would change the verdict |
 | 4. Optional | One context check tied to the thesis: DXY for USD pairs (`TVC:DXY`), a related pair, or VIX (`TVC:VIX`) only for an equity-risk thesis with a plausible FX link | one batch call where possible |
 
@@ -20,38 +21,57 @@ input with no decision behind it.
 
 ## Calendar coverage
 
-- The calendar reaches about 31 days forward. A window past that is a coverage gap.
-- Coverage is established when the request named both legs and the full UTC window and the call
-  succeeded. Then an empty result is a verified empty: write "verified empty" in CHECKED.
-- A failed call, a partial answer, or a request that missed a leg or part of the window is a gap:
-  the verdict is UNRATED (`SKILL.md`, section 4).
-- Include a linked decision or press conference (a rate decision and its press conference) as one
-  event sequence. A tentative time counts as inside the window if it could be.
+The calendar answers `{"result": [...], "status": "ok"}` and says nothing about how far its data
+reaches for a country. An empty `result` alone therefore proves nothing. Prove coverage per leg:
+
+1. One call per leg: `countries` and `currencies` of that leg only, `date_from` the start of the
+   exposure window, `date_to` the end of the window plus 7 days (UTC, RFC3339), and
+   `min_importance=-1` so that minor events count as evidence too. The calendar reaches about 31
+   days forward; a window past that is a gap.
+2. The leg is **covered** when the call returned `status` `ok` and at least one event of that leg
+   is dated after the end of the exposure window. That later event shows the leg's data reaches
+   past the window. This is a working rule, measured once (GB/GBP, 2026-12-17: minor events
+   came back for the following week while high-importance ones did not); it is not a documented
+   contract.
+3. Relevant events are the leg's events inside the window with `importance` 0 or 1. None, on a
+   covered leg: write "verified empty" for that leg in CHECKED, with the later event that proves
+   coverage.
+4. A failed call, a `status` other than `ok`, or no event after the window end for a leg: coverage
+   for that leg is **not proven**, and the verdict is UNRATED (`SKILL.md`, section 4). Name the leg
+   and what came back.
+
+Include a linked decision or press conference (a rate decision and its press conference) as one
+event sequence. A tentative time counts as inside the window if it could be.
 
 ## Freshness
 
 Judge age at verdict time, not at fetch time. The limits are a proposal, not calibrated:
 
-| Style | Price age limit | Extra |
+| Style | Price age limit | Evidence |
 |---|---|---|
-| Swing | 15 minutes | Recheck entry and R:R if price could have moved across a level |
-| Intraday | 5 minutes | Refresh the price when the trigger or a near-market entry could have changed |
-| Scalp | No fixed limit in v1 | A fresh, timestamped bid and ask with the spread checked at the decision (`references/scalp.md`) |
+| Swing | 15 minutes | Bar reference, M1 first, M5 second |
+| Intraday | 5 minutes | Bar reference, M1 first, M5 second |
+| Scalp | At the decision | A verified quote only (`references/scalp.md`); no bar reference |
 
-Evidence of age, in this order:
+**Bar reference.** Take the latest populated bar of the same symbol and feed. A bar's time is its
+open time, so the price it carries is at most (verdict time minus bar open) old: that is the age
+bound. Use M1; if M1 is unavailable, M5 under the same limit (an M5 bar's bound is larger, so it
+passes less often). If the bound is over the limit, the price age is not proven and the verdict is
+UNRATED. Report the interval, the bar open time, the bound, the limit and the retrieval time. Keep
+a still-forming bar apart from the closed bars used for structure.
 
-1. `update_time` from `tv-get-symbol-data` (Unix seconds UTC), with `update_mode` `streaming`.
-   Report it as the observation time, and the retrieval time separately.
-2. Swing and intraday only, if 1 is missing: the latest populated M1 bar of the same feed,
-   labelled "bar reference". Its open time is the conservative bound on age (verdict time minus
-   bar open). Report the interval, the bar open time, the bound, the retrieval time and
-   `update_mode`. If that bar is still forming, keep it apart from the closed bars used for
-   structure.
-3. Neither, or a delayed feed (`update_mode` other than `streaming`): no live score, UNRATED.
+**`update_time`.** Report it as `update_time`, with `update_mode`, in CHECKED. Which field it
+timestamps is not verified (README, Measurements), so it does not prove the age of `close`,
+`bid` or `ask` and never clears the freshness gate on its own. `update_mode` other than
+`streaming` is a delayed feed: UNRATED.
 
 ## Costs
 
-Spread comes only from `bid` and `ask` of the same snapshot, or from figures Alex supplies. An
-OHLC close cannot show a spread. Financing matters only when the holding window crosses the daily
-rollover. If plausible costs could move R:R to take 1 across 1.5, the outcome is WAIT until they
-are checked.
+- Spread comes only from `bid` and `ask` of one `tv-get-symbol-data` answer, or from figures Alex
+  supplies. An OHLC close cannot show a spread. Its time is not verified (see `update_time`), so
+  label it "spread from the bid/ask snapshot".
+- Deduct each evidenced cost once, on the reference-price basis of `SKILL.md`, section 5.
+- Financing matters only when the holding window crosses the daily rollover; commission and slippage only where a source or Alex gives them.
+- Unknown costs: name them. If they could plausibly take R:R to take 1 below 1.5, the outcome is
+  WAIT until they are checked. A working rule, not calibrated: budget one more spread for each
+  unknown cost that applies; if the ratio after that budget is below 1.5, WAIT.

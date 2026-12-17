@@ -31,7 +31,8 @@ Apply every cap that fits; the lowest one wins.
 
 ## Trend
 
-- Controlling timeframe: H4 for intraday, D1 for swing. Name it in WHY or AGAINST.
+- Controlling timeframe: H4 for intraday, D1 for swing, H1 for scalp (`references/scalp.md`).
+  Name it in WHY or AGAINST.
 - A **swing high** is a closed bar whose high is above the highs of the two closed bars before it
   and the two closed bars after it; a **swing low** is the same with lows. It is confirmed only
   once the second bar after it has closed.
@@ -63,7 +64,7 @@ answer carries only fetched data.
 ```
 SETUP REVIEW · EURUSD · M15 · LONG
 Time:     2026-12-17 11:12 Kyiv
-Price:    1.08531 at review (OANDA:EURUSD, bid/ask 1.08530/1.08532, observed 11:11:58 Kyiv)
+Price:    1.08531 at review (OANDA:EURUSD, bar reference M1 opened 11:11 Kyiv, age at most 1 min, limit 15 min; bid/ask 1.08530/1.08532)
 Style:    swing
 Mode:     Review
 Reviewer: Opus
@@ -73,11 +74,11 @@ Take it? WAIT: US CPI at 15:30 Kyiv tomorrow is inside the holding window; flat 
 Confidence: medium
 
 LEVELS
-Entry:   1.08530 (market), Alex's entry, retest of yesterday's high
+Entry:   1.08530 (market), Alex's entry, retest of yesterday's high; executable now at the ask 1.08532
 Stop:    1.08390 (1.1 ATR14 M15), below the 08:00 swing low that the retest must hold
 Take 1:  1.08760, last confirmed H4 swing high
 Take 2:  1.08950, prior week high
-R:R T1:  1.6 gross (spread 0.2 pips from bid/ask, other costs not evidenced)
+R:R T1:  1.60 net (reference prices; spread 0.2 pips deducted once: 22.8 / 14.2; financing over the rollover not evidenced)
 
 WHY
 - D1 up: higher swing highs and lows since 2026-12-09; H4 up, last confirmed swing low 1.08240.
@@ -86,11 +87,13 @@ WHY
 AGAINST
 - US CPI inside the holding window caps the score at 3.
 - Take 1 sits under the H4 swing high, where the last two rallies stalled.
+- Financing is not evidenced; one more spread for it would give 22.6 / 14.4 = 1.57, still above 1.5.
 
 CHECKED
-- tv-get-symbol-data OANDA:EURUSD: close, bid/ask, streaming, observed 11:11:58, retrieved 11:12:03 Kyiv
-- tv-get-ohlcv OANDA:EURUSD M15, H4, D1: 150 bars each, last closed M15 bar 10:57 Kyiv
-- tv-get-economic-calendar EU, US, EUR, USD, 2026-12-17 09:12 to 2026-12-19 09:12 UTC, medium and high: US CPI 2026-12-18 13:30 UTC
+- tv-get-symbol-data OANDA:EURUSD: close 1.08531, bid/ask 1.08530/1.08532, update_time 11:11:58 Kyiv (field not verified), retrieved 11:12:03 Kyiv, streaming
+- tv-get-ohlcv OANDA:EURUSD M1: latest bar opened 11:11 Kyiv, close 1.08531; M15, H4, D1: 150 bars each, last closed M15 bar opened 10:45 Kyiv
+- tv-get-economic-calendar EU/EUR, 2026-12-17 09:12 to 2026-12-26 09:12 UTC, all importance: covered (event on 2026-12-21 after the window end); window 2026-12-17 09:12 to 2026-12-19 09:12 UTC verified empty
+- tv-get-economic-calendar US/USD, same window: covered (events after the window end); US CPI 2026-12-18 13:30 UTC, high
 
 INVALIDATION
 An M15 close below 1.08390.

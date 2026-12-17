@@ -50,6 +50,35 @@ function Get-Unquoted([string]$Value) {
   return $Value
 }
 
+function Get-QuotedProblem([string]$Inner) {
+  # YAML 1.2.2, 5.7: the escapes a double-quoted scalar may hold. Anything else is a parse error,
+  # and so is a bare double quote inside the value (TP-US0735, Sol's review PR1-08).
+  $simple = "0abt`tnvfre `"/\\N_LP"
+  $i = 0
+  while ($i -lt $Inner.Length) {
+    $c = $Inner[$i]
+    if ($c -eq '"') { return "an unescaped double quote inside the value" }
+    if ($c -eq '\') {
+      if ($i + 1 -ge $Inner.Length) { return "a backslash at the end of the value" }
+      $n = [string]$Inner[$i + 1]
+      $hexLength = switch -CaseSensitive ($n) { 'x' { 2 } 'u' { 4 } 'U' { 8 } default { 0 } }
+      if ($hexLength -gt 0) {
+        $hex = if ($i + 2 + $hexLength -le $Inner.Length) { $Inner.Substring($i + 2, $hexLength) } else { "" }
+        if ($hex -cnotmatch '^[0-9A-Fa-f]+$' -or $hex.Length -ne $hexLength) {
+          return "invalid escape '\$n' (needs $hexLength hex digits)"
+        }
+        $i += 2 + $hexLength
+        continue
+      }
+      if ($simple.IndexOf([char]$n) -lt 0) { return "invalid escape '\$n'; YAML allows only the escapes in its spec, section 5.7" }
+      $i += 2
+      continue
+    }
+    $i++
+  }
+  return $null
+}
+
 function Get-SkillProblems([string]$File, [string]$Folder) {
   if (-not (Test-Path -LiteralPath $File)) { return @("$File does not exist") }
   $lines = @(Get-Content -LiteralPath $File -Encoding UTF8)
@@ -79,6 +108,9 @@ function Get-SkillProblems([string]$File, [string]$Folder) {
       if ($value -eq "" -or $value -match '^["''|>]') {
         if ($value -match '^"' -and -not ($value.Length -ge 2 -and $value.EndsWith('"'))) {
           $problems += "line $($i + 1) ($key): the double-quoted value does not end on this line with a closing quote"
+        } elseif ($value -match '^"') {
+          $quoted = Get-QuotedProblem $value.Substring(1, $value.Length - 2)
+          if ($quoted) { $problems += "line $($i + 1) ($key): $quoted" }
         }
         continue
       }

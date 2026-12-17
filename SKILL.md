@@ -2,7 +2,7 @@
 name: trading-partner
 description: "Use this skill whenever Alex posts a trade setup for you to rate or review: a pair or instrument with a timeframe, with or without a direction, entry, stop, targets or a chart screenshot, for example 'EURUSD M15 long, rate it', 'GBPJPY H1', 'оцени сетап XAUUSD H4 шорт', 'що скажеш по US100 M30?'. You research it through TradingView and answer with a 1-5 verdict, levels and reasons in one fixed English template, independently of the other trader agents. Load it in Russian, Ukrainian or English, even when the message is only a ticker and a timeframe, and before you open a chart or call a market data tool. Not for a plain price or quote question (market-data), general trading or strategy talk, journaling a closed trade, or position sizing alone."
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
   canonical: "~/Repositories/AI-Skills/trading-partner (Windows: ~\\Repositories\\AI-Skills\\trading-partner). The repository copy is authoritative; any deployed copy may be stale"
 ---
 
@@ -13,7 +13,7 @@ compares the answers side by side before he decides. Your answer is useful to hi
 independent, built on data you actually fetched, and in the same template as everyone else's.
 You rate; Alex decides and places every order.
 
-Install marker: `TP-0.1.0-1fde3796` (quote it when asked which version of this skill you see).
+Install marker: `TP-0.1.1-687aebfc` (quote it when asked which version of this skill you see).
 
 Write the whole answer in English, whatever language the setup was posted in.
 
@@ -53,16 +53,17 @@ the calendar first, news when warranted, one context check only if the thesis ne
 
 A live score needs all four:
 
-1. the intended symbol and feed;
-2. a price fresh enough for the style (`references/research.md`, "Freshness");
+1. the intended symbol and feed, with `update_mode` `streaming`;
+2. a price whose age is proven within the style's limit (`references/research.md`, "Freshness");
 3. the closed-bar structure the setup needs;
-4. calendar coverage for both legs over the whole exposure window.
+4. calendar coverage proven for each leg over the whole exposure window
+   (`references/research.md`, "Calendar coverage").
 
-If any essential is missing (unknown price age, wrong feed, a failed or partial calendar, no
-closed bars), the verdict is **UNRATED** with no number: name the exact gap, keep the template,
-and mark any levels as conditional. Missing optional context (DXY, VIX, a related pair) does not
-block a score. A verified empty calendar counts as coverage. Market closed: give a conditional
-plan and say it needs a recheck after the reopen.
+If any essential is missing (unproven price age, wrong or delayed feed, a failed call, coverage
+not proven for a leg, no closed bars), the verdict is **UNRATED** with no number anywhere in the
+answer: name the exact gap, keep the template, and mark any levels as conditional. Missing
+optional context (DXY, VIX, a related pair) does not block a score. Market closed: give a
+conditional plan and say it needs a recheck after the reopen.
 
 ## 5. Levels and reward:risk
 
@@ -70,12 +71,19 @@ plan and say it needs a recheck after the reopen.
   at the nearest opposing level, **take 2** at the next. One short why for each.
 - Validate before computing: LONG needs stop < entry < take 1, SHORT needs take 1 < entry < stop.
   If a supplied level fails, name it, leave R:R undefined, and TAKE is off the table.
-- R:R is to take 1, from the actual entry and the structural stop. Give the stop size in
-  closed-bar ATR(14) of the signal timeframe as information, not as a rule.
-- Costs: state the convention once. On reference prices, take evidenced costs (spread, fees,
-  slippage, financing where relevant) off the target outcome and add them to the stop outcome; on
-  executable bid/ask count only what those sides do not already include. No evidenced costs: show
-  the gross ratio and label it "gross".
+- R:R is to take 1, from the entry and the structural stop. Give the stop size in closed-bar
+  ATR(14) of the signal timeframe as information, not as a rule.
+- **Price basis.** Every level, Alex's and yours, is a reference (chart) price; keep Alex's
+  levels as he gave them. For a market-now entry, show the executable side separately (ask for a
+  long, bid for a short) when you have one; do not replace the entry with it.
+- **Costs**, once each, on that basis: reward = |take 1 − entry| − costs, risk = |entry − stop| +
+  costs. Evidenced costs are the spread from a bid/ask pair, and fees, slippage or financing only
+  where a source or Alex gives them. Example: 15 pips reward, 10 pips risk, spread 0.2 pips gives
+  14.8 / 10.2 = 1.45 net, below the floor although the gross 1.50 meets it. With no evidenced
+  cost, show the gross ratio labelled "gross".
+- List the costs you could not evidence (financing across the rollover, commission, slippage). If
+  they could plausibly take R:R to take 1 below 1.5, the outcome is WAIT, not TAKE
+  (`references/research.md`, "Costs").
 
 ## 6. Verdict
 
@@ -95,10 +103,13 @@ entry cancelled, before it; trading against the controlling trend without a conf
 gives at most 3.
 
 **Blind mode.** Rate both sides after caps. Name LONG or SHORT only for a final TAKE (4 or 5)
-that the evidence clearly prefers over the other side. Otherwise the direction is NO TRADE:
-- no TAKE on either side: give the best side's score labelled by side, and the reason;
-- two TAKEs the evidence cannot separate: say so, give each side's score labelled by side;
-- essential evidence missing: NO TRADE and UNRATED, no number.
+that the evidence clearly prefers over the other side; then VERDICT is that side's score.
+Otherwise the header direction and the VERDICT are both **NO TRADE**, and the side scores appear
+only as candidates (the forms are in section 7):
+- no side reaches TAKE: "Take it? NO TRADE: no side reaches TAKE", with the condition that would
+  change it;
+- two TAKEs the evidence cannot separate: "Take it? NO TRADE: neither side is clearly preferred";
+- essential evidence missing: UNRATED instead, with no candidate scores.
 
 Confidence is high, medium or low, from data quality and how clearly the setup reads.
 
@@ -110,13 +121,13 @@ because Alex weighs the counter-case most when everyone agrees.
 ```
 SETUP REVIEW · <INSTRUMENT> · <TF> · <LONG | SHORT | NO TRADE>
 Time:     <YYYY-MM-DD HH:MM> Kyiv
-Price:    <price> at review (<symbol>, <bid/ask or last or bar reference>, observed <HH:MM:SS> Kyiv)
+Price:    <price form, below>
 Style:    <swing | intraday | scalp>
 Mode:     <Review | Blind>
 Reviewer: <your model name, as your harness shows it>
 
-VERDICT: <n>/5 · <LABEL>          (or: VERDICT: UNRATED)
-Take it? <TAKE | WAIT: condition | AVOID | STRONG AVOID | No: gap>
+VERDICT: <verdict form, below>
+Take it? <TAKE | WAIT: condition | AVOID | STRONG AVOID | NO TRADE: reason | No: gap>
 Confidence: <high | medium | low>
 
 LEVELS
@@ -124,7 +135,7 @@ Entry:   <price> (<market | pending, valid until HH:MM Kyiv>), <why>
 Stop:    <price> (<n> ATR14 <TF>), <why>
 Take 1:  <price>, <why>
 Take 2:  <price>, <why>
-R:R T1:  <x.x> <net | gross>          (Blind: one block per side when both are scored)
+R:R T1:  <x.xx> <net | gross> (<costs deducted; costs not evidenced>)
 
 WHY
 - <evidence for, each point tied to data you fetched>
@@ -133,8 +144,8 @@ AGAINST
 - <evidence against, each point tied to data you fetched>
 
 CHECKED
-- <tool and symbol>: <what came back>, observed <time>, retrieved <time>, <update_mode>
-- <calendar: currencies, UTC window, result or "verified empty">
+- <tool and symbol>: <what came back>, retrieved <HH:MM:SS> Kyiv, <update_mode>
+- <calendar, one line per leg: currency, UTC window, coverage evidence, relevant events or "verified empty">
 
 INVALIDATION
 <the price or event that kills the idea, and on which timeframe close>
@@ -142,6 +153,21 @@ INVALIDATION
 COMMENT
 <1 to 3 sentences>
 ```
+
+**Price forms.**
+- Bar reference (swing and intraday): `<close> at review (<symbol>, bar reference <M1 | M5>
+  opened <HH:MM> Kyiv, age at most <n> min, limit <15 | 5> min)`. Add the executable side when
+  you have it: `; bid/ask <bid>/<ask>`.
+- Verified quote (scalp): `<bid>/<ask> at review (<source>, quoted <HH:MM:SS> Kyiv, spread <n>)`.
+- No proven age: `<price> at review (<symbol>, age unproven)`, and the verdict is UNRATED.
+
+**Verdict forms.**
+- One rated idea, or Blind with a clear side: `VERDICT: <n>/5 · <LABEL>`.
+- Blind, no clear side: `VERDICT: NO TRADE`, then on the next line
+  `Candidates: LONG <n>/5 · <LABEL> · SHORT <n>/5 · <LABEL>`. LEVELS has one block per scored
+  side, headed `LONG (candidate)` and `SHORT (candidate)`.
+- Essential evidence missing: `VERDICT: UNRATED`. No score, no candidate scores and no "would be"
+  scores anywhere in the answer; levels, if any, are marked conditional.
 
 A filled example is in `references/scoring.md`, "Example".
 
@@ -156,10 +182,11 @@ A filled example is in `references/scoring.md`, "Example".
 
 ## 9. Gotchas
 
-- `update_time` from `tv-get-symbol-data` was a Unix time 6 seconds before the call on 2026-12-17
-  (OANDA:EURUSD, `streaming`); treat it as the quote's observation time, and say so in CHECKED. In
-  the same check `close` sat outside `bid`/`ask` for OANDA:XAUUSD, so do not mix `close` with
-  `bid`/`ask` as if they were one snapshot.
+- `update_time` from `tv-get-symbol-data` came back 6 seconds before the call on 2026-12-17, but
+  which field it timestamps (`close`, `bid`, `ask` or the symbol as a whole) is not verified. Report
+  it as `update_time`, never as the observation time of a price, and never use it alone to prove
+  freshness. In the same check `close` sat outside `bid`/`ask` for OANDA:XAUUSD, so `close` and
+  `bid`/`ask` are not one snapshot.
 - A bar's `t` is its open time, and the last bar may still be forming. Structure uses closed bars
   only.
 - Forex, metals and index CFDs close for the weekend; every source then shows the last close.
