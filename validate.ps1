@@ -27,17 +27,24 @@
   The skill's folder name. Default: trading-partner.
 
 .EXAMPLE
-  powershell -ExecutionPolicy Bypass -File .\validate.ps1
+  powershell -ExecutionPolicy Bypass -File .\validate.ps1 -Path .\SKILL.md
 .EXAMPLE
   pwsh -File ./validate.ps1 -Path ./SKILL.md -Name trading-partner
 #>
 [CmdletBinding()]
 param(
-  [string]$Path = (Join-Path $PSScriptRoot "SKILL.md"),
+  [string]$Path = "",
   [string]$Name = "trading-partner"
 )
 
 $ErrorActionPreference = "Stop"
+
+# Windows PowerShell 5.1 can leave $PSScriptRoot empty in a param default (Sol, PR1-24),
+# so the default is resolved here.
+if (-not $Path) {
+  $root = if ($PSScriptRoot) { $PSScriptRoot } else { Split-Path -Parent $MyInvocation.MyCommand.Path }
+  $Path = Join-Path $root "SKILL.md"
+}
 
 function Get-Unquoted([string]$Value) {
   # Undo YAML quoting of a one-line value, enough to measure its length.

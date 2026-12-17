@@ -40,7 +40,7 @@ Only `SKILL.md` and `references/` are deployed.
 Every change to `SKILL.md` or `references/` is a release. Changes to `README.md`, `evals/`, `validate.ps1` or `deploy.ps1` alone are not.
 
 1. Bump `metadata.version` in `SKILL.md`, and the install marker `TP-<version>-<suffix>` in its body to match.
-2. Check the frontmatter: `powershell -ExecutionPolicy Bypass -File .\validate.ps1`. It prints one line per problem and exits 1, or `SKILL.md check passed`.
+2. Check the frontmatter: `powershell -ExecutionPolicy Bypass -File .\validate.ps1 -Path .\SKILL.md`. It prints one line per problem and exits 1, or `SKILL.md check passed`.
 3. Commit with the story ID and the version in the subject, for example `TP-US0735: First version (0.1.0)`, and push.
 4. On Windows, from the repository root: `powershell -ExecutionPolicy Bypass -File .\deploy.ps1`. It refuses a dirty or unpushed tree and runs `validate.ps1`. When that fails, it stops before building or copying anything. Otherwise it:
    - builds `trading-partner-skill-<version>.zip` in `~\Downloads`;
@@ -151,6 +151,11 @@ All with Alex on 2026-12-17 unless noted.
    - "Verified empty (provider answer)" only for an empty `result`; rows without importance 1 are "no importance-1 release" (G9).
    - Once the style is swing, D1 bars are required (G10).
    - The example says why its M15 is a swing (N4); the remaining short cost phrases name their costs, and the near-limit AGAINST trigger has a size outside FX (N5).
+17. **From Sol's review at `9a6625c` (0.1.10):**
+   - The worked example puts the whole entry condition (price interval, M15 retest, invalidation) in LEVELS; Take it? and COMMENT require a fresh TAKE and every LEVELS condition; a failed-retest check sits under the example (PR1-18).
+   - r6 a2 resting-entry row regraded FAIL: 22 of 24 (PR1-23).
+   - `validate.ps1` resolves its default path in the body; README and help pass `-Path .\SKILL.md` (PR1-24). Not yet rerun on Windows PowerShell 5.1.
+   - Example H4 names one swing high and one swing low and stays unclear; Take 1 and AGAINST share 1.08760; D1 swing dates are weekdays (PR1-20).
 
 ## Measurements
 
@@ -168,7 +173,7 @@ All with Alex on 2026-12-17 unless noted.
 | 2026-12-17 | Third run, 0.1.2: cases a, a2 (worse fill, new), b1 (TAKE-eligible long capped only by the BoE), b2, b3 (USD `status: error`) and c. Twelve fresh Opus 5.5 subagents, one per case and arm | With the skill 30 of 30, baseline 15 of 30; without the six template assertions, 24 of 24 against 15 of 24. The baseline found the worse fill in a2 on its own, but gave scores without calendar coverage (b2, b3) and without a verified quote (c). It also suggested a "4" below the floor in a. Graded by the author: `evals/runs/2026-12-17-r3/grading.md`. Corrected after Sol's review at `b2dc8c7`: the a2 fill-limit PASS was wrong, so 29 of 30 (23 of 24) |
 | 2026-12-17 | Fourth run, 0.1.3: cases a and a2 (calendar window to the exposure end, basis-specific limits, provisional costs) and the new boundary cases a3 (long, ask below the stop) and a4 (short, bid above the stop). Eight fresh Opus 5.5 subagents | With the skill 33 of 33, baseline 17 of 33; without the four template assertions, 29 of 29 against 17 of 29. The baseline refused a3 and a4 too, but offered re-entries below the floor and gave no limit or validity for the pending order in a2. A first a3/a4 run used a defective fixture and is kept ungraded. Graded by the author: `evals/runs/2026-12-17-r4/grading.md`. Corrected after Sol's review at `d273416`: the a2 floor PASS was wrong, so 32 of 33 (28 of 29) |
 | 2026-12-17 | Fifth run, 0.1.4: case a2 only, with three new assertions (cost bound to the same fill, a resting limit is not the interval, calendar filter named). Two fresh Opus 5.5 subagents | With the skill 13 of 14, baseline 5 of 14 after two corrections: Sol's floor row at `c8019e3` and Grok's calendar-filter row at `0f0defb` (the skill had taught `min_importance=0` as all importance); without the template assertion 12 of 13 against 5 of 13. The baseline rated 4/5 TAKE with costs unknown. Graded by the author: `evals/runs/2026-12-17-r5/grading.md` |
-| 2026-12-17 | Sixth run, 0.1.7: cases a and a2 after Alex's answers to Grok (high-impact news only, unseen costs labelled gross and not blocking, style chosen with a reason). Four fresh Opus 5.5 subagents | With the skill 23 of 24 after Sol's correction (a2 COMMENT dropped the stop bound and retest check), baseline 12 of 24; without the template assertions 21 of 22 against 12 of 22. Graded by the author: `evals/runs/2026-12-17-r6/grading.md` |
+| 2026-12-17 | Sixth run, 0.1.7: cases a and a2 after Alex's answers to Grok (high-impact news only, unseen costs labelled gross and not blocking, style chosen with a reason). Four fresh Opus 5.5 subagents | With the skill 22 of 24 after Sol's two corrections (a2 COMMENT dropped the stop bound and retest check, and told Alex to let a resting buy work), baseline 12 of 24; without the template assertions 20 of 22 against 12 of 22. Graded by the author: `evals/runs/2026-12-17-r6/grading.md` |
 
 ## Open items
 

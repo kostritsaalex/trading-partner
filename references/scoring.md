@@ -79,24 +79,24 @@ Mode:     Review
 Reviewer: Opus
 
 VERDICT: 3/5 · RISKY
-Take it? WAIT: US CPI at 15:30 Kyiv tomorrow is inside the holding window. Re-rate after the release, or re-rate a plan that is flat by 15:00 Kyiv on that shorter window; then TAKE only for a fresh ask above 1.08390 and at or below 1.08538
+Take it? WAIT: US CPI at 15:30 Kyiv tomorrow is inside the holding window. Re-rate after the release, or re-rate a plan that is flat by 15:00 Kyiv on that shorter window; enter only if the fresh rating is TAKE and every entry condition in LEVELS passes
 Confidence: medium
 
 LEVELS
-Entry:   1.08530 (market), Alex's entry, retest of yesterday's high; snapshot ask 1.08532
+Entry:   1.08530 (market), Alex's entry; snapshot ask 1.08532. Enter only when all hold at entry: a fresh ask above 1.08390 and at or below 1.08538; the M15 retest of yesterday's high 1.08480 still holds (no M15 close back below it); no M15 close below 1.08390 (invalidation)
 Stop:    1.08390 (1.1 ATR14 M15), below the 08:00 swing low that the retest must hold
-Take 1:  1.08760, last confirmed H4 swing high
+Take 1:  1.08760, the H4 swing high
 Take 2:  1.08950, prior week high
 R:R T1:  1.61 gross of financing (basis: ask snapshot 1.08532, spread inside it: 22.8 / 14.2; financing over the rollover not evidenced)
 Fill limit: 1.08538 on the ask, valid asks above 1.08390 and at or below 1.08538, gross of financing
 
 WHY
-- D1 up: swing highs 1.0802 (12-05) then 1.0845 (12-11), swing lows 1.0731 (12-08) then 1.0790 (12-12). H4 unclear from what was fetched: only the last confirmed swing low 1.08240 is known.
-- Retest of yesterday's high held on two closed M15 bars.
+- D1 up: swing highs 1.0802 (12-04) then 1.0845 (12-10), swing lows 1.0731 (12-07) then 1.0790 (12-14). H4 unclear: the fetched bars show one confirmed swing high 1.08760 (12-16 18:00 Kyiv) and one confirmed swing low 1.08240 (12-17 02:00 Kyiv), too few to call a trend.
+- Retest of yesterday's high 1.08480 held on two closed M15 bars.
 
 AGAINST
 - US CPI inside the holding window caps the score at 3.
-- Take 1 sits under the H4 swing high, where the last two rallies stalled.
+- Take 1 is the H4 swing high 1.08760, where the last rally stalled; price may turn just short of it.
 - Financing over the rollover is excluded; the ratio and limit are gross of it. The snapshot ask 1.08532 is 0.6 pip below the gross limit 1.08538.
 - Calendar completeness is not guaranteed; an unlisted release is possible.
 
@@ -110,8 +110,11 @@ INVALIDATION
 An M15 close below 1.08390.
 
 COMMENT
-Good structure, but CPI decides it. Wait: re-rate after the release, or re-rate a plan flat by 15:00 Kyiv and buy only on a fresh ask above 1.08390 and at or below 1.08538.
+Good structure, but CPI decides it. Wait: re-rate after the release, or re-rate a plan flat by 15:00 Kyiv, and enter only if the fresh rating is TAKE and every entry condition in LEVELS passes.
 ```
+
+Check: a fresh ask of 1.08530 with an M15 close back below 1.08480 is inside the price interval but fails
+the retest condition in LEVELS, so there is no entry.
 
 This M15 is a swing only because the plan holds to Friday's close; an M15 idea that is flat
 inside the session is the usual intraday case.
