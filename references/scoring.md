@@ -91,7 +91,7 @@ R:R T1:  1.61 gross of financing (basis: ask snapshot 1.08532, spread inside it:
 Fill limit: 1.08538 on the ask, valid asks above 1.08390 and at or below 1.08538, gross of financing
 
 WHY
-- D1 up: swing highs 1.0802 (12-04) then 1.0845 (12-10), swing lows 1.0731 (12-07) then 1.0790 (12-14). H4 unclear: the fetched bars show one confirmed swing high 1.08760 (12-16 18:00 Kyiv) and one confirmed swing low 1.08240 (12-17 02:00 Kyiv), too few to call a trend.
+- D1 up: swing highs 1.0802 (12-04) then 1.0845 (12-10), swing lows 1.0731 (12-07) then 1.0790 (12-14). H4 unclear: the fetched bars show one confirmed swing high 1.08760 (12-16 18:00 Kyiv) and one confirmed swing low 1.08240 (12-16 22:00 Kyiv), too few to call a trend.
 - Retest of yesterday's high 1.08480 held on two closed M15 bars.
 
 AGAINST
