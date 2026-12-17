@@ -21,7 +21,8 @@ Start from what the setup is, then apply caps.
 Apply every cap that fits; the lowest one wins.
 
 - **R:R to take 1 below 1.5** (net when costs are evidenced, else gross and labelled gross): at
-  most 3. If plausible costs could move it across 1.5: WAIT until checked.
+  most 3. An applicable unknown cost makes the fill limit provisional and the outcome WAIT until
+  it is checked (`SKILL.md`, section 5).
 - **Against the controlling trend without a confirmed reversal**: at most 3 (see "Trend").
 - **Release in the exposure window** (see "Events"): at most 3, or WAIT.
 - **Supplied levels on the wrong side** (`SKILL.md`, section 5): no TAKE; usually 2.
@@ -70,7 +71,7 @@ Mode:     Review
 Reviewer: Opus
 
 VERDICT: 3/5 · RISKY
-Take it? WAIT: US CPI at 15:30 Kyiv tomorrow is inside the holding window; re-rate after the release, or with a plan that is flat by 15:00 Kyiv and filled at or better than 1.08538
+Take it? WAIT: US CPI at 15:30 Kyiv tomorrow is inside the holding window, and financing over tonight's rollover is unknown with only 0.6 pips of room. Re-rate after the release, or with a plan that is flat by 15:00 Kyiv, financing checked under 0.6 pips, and a fill above 1.08390 and at or below 1.08538 on the ask
 Confidence: medium
 
 LEVELS
@@ -79,7 +80,7 @@ Stop:    1.08390 (1.1 ATR14 M15), below the 08:00 swing low that the retest must
 Take 1:  1.08760, last confirmed H4 swing high
 Take 2:  1.08950, prior week high
 R:R T1:  1.61 net (basis: ask snapshot 1.08532, spread inside it: 22.8 / 14.2; financing over the rollover not evidenced)
-Fill limit: 1.08538 (worst entry for 1.5; each pip of financing moves it one pip lower)
+Fill limit: 1.08538 on the ask, valid fills above 1.08390 up to 1.08538, provisional: financing over the rollover unknown
 
 WHY
 - D1 up: higher swing highs and lows since 2026-12-09; H4 up, last confirmed swing low 1.08240.
@@ -89,16 +90,17 @@ AGAINST
 - US CPI inside the holding window caps the score at 3.
 - Take 1 sits under the H4 swing high, where the last two rallies stalled.
 - Financing over the rollover is not evidenced; it has only 0.6 pips of room before the fill limit, so check it before entering.
+- Calendar completeness is not guaranteed; an unlisted release is possible.
 
 CHECKED
 - tv-get-symbol-data OANDA:EURUSD: close 1.08531, bid/ask snapshot 1.08530/1.08532, update_time 11:11:58 Kyiv (field not verified), retrieved 11:12:03 Kyiv, streaming
 - tv-get-ohlcv OANDA:EURUSD M1: latest bar opened 11:11 Kyiv, close 1.08531; M15, H4, D1: 150 bars each, last closed M15 bar opened 10:45 Kyiv
-- tv-get-economic-calendar EU/EUR, 2026-12-17 09:12 to 2026-12-19 09:12 UTC, medium and high: status ok, verified empty (provider answer)
+- tv-get-economic-calendar EU/EUR, 2026-12-17 09:12 to 2026-12-18 22:00 UTC (the exposure window, to Friday's close), all importance: status ok, verified empty (provider answer)
 - tv-get-economic-calendar US/USD, same window: status ok; US CPI 2026-12-18 13:30 UTC, high
 
 INVALIDATION
 An M15 close below 1.08390.
 
 COMMENT
-Good structure and enough room, but the release decides the trade. Take it only with a hard exit before CPI.
+Good structure, but the release and an unchecked financing cost decide it. Wait: re-rate after CPI, or check financing and plan a hard exit before 15:00 Kyiv with a fill no higher than 1.08538.
 ```

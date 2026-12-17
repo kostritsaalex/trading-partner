@@ -2,7 +2,7 @@
 name: trading-partner
 description: "Use this skill whenever Alex posts a trade setup for you to rate or review: a pair or instrument with a timeframe, with or without a direction, entry, stop, targets or a chart screenshot, for example 'EURUSD M15 long, rate it', 'GBPJPY H1', 'оцени сетап XAUUSD H4 шорт', 'що скажеш по US100 M30?'. You research it through TradingView and answer with a 1-5 verdict, levels and reasons in one fixed English template, independently of the other trader agents. Load it in Russian, Ukrainian or English, even when the message is only a ticker and a timeframe, and before you open a chart or call a market data tool. Not for a plain price or quote question (market-data), general trading or strategy talk, journaling a closed trade, or position sizing alone."
 metadata:
-  version: "0.1.2"
+  version: "0.1.3"
   canonical: "~/Repositories/AI-Skills/trading-partner (Windows: ~\\Repositories\\AI-Skills\\trading-partner). The repository copy is authoritative; any deployed copy may be stale"
 ---
 
@@ -13,7 +13,7 @@ compares the answers side by side before he decides. Your answer is useful to hi
 independent, built on data you actually fetched, and in the same template as everyone else's.
 You rate; Alex decides and places every order.
 
-Install marker: `TP-0.1.2-c293f902` (quote it when asked which version of this skill you see).
+Install marker: `TP-0.1.3-92502467` (quote it when asked which version of this skill you see).
 
 Write the whole answer in English, whatever language the setup was posted in.
 
@@ -82,19 +82,35 @@ conditional plan and say it needs a recheck after the reopen.
     R:R = (take 1 − ask − other costs) / (ask − stop + other costs) for a long, mirrored for a
     short; the spread is already in that side, so do not deduct it again. Without a bid/ask, use
     the posted entry, deduct nothing you cannot evidence, and label the ratio "gross".
-- **Fill limit.** A TradingView bid/ask has no verified time, so a market-now answer cannot know the
-  real fill. For every TAKE, and every condition that would lead to one, give the fill limit: the
-  worst entry that still gives 1.5 after the evidenced costs. Long: (take 1 + 1.5 × stop − 2.5 ×
-  costs) / 2.5; short: (take 1 + 1.5 × stop + 2.5 × costs) / 2.5. Write "TAKE if filled at or
-  better than <limit>". If the snapshot side is already beyond the limit, the answer is at most 3,
-  WAIT for a fill at the limit.
-- **Unknown costs.** Name each one that applies (financing across the rollover, commission,
-  slippage). Each pip of them moves the fill limit one pip against you (lower for a long, higher
-  for a short); say so beside the limit,
-  so Alex can check them before he enters. Do not assume a size for them.
+- **Fill limit, per basis.** A TradingView bid/ask has no verified time, so the real fill is
+  unknown. For every TAKE, and every condition that would lead to one, give the fill limit: the
+  worst entry that still gives 1.5. Name its basis, and compute it again whenever the advice
+  switches basis (market now to a pending order, or back):
+  - market now (execution side, `c` = other evidenced costs): long (take 1 + 1.5 × stop − 2.5 ×
+    c) / 2.5; short (take 1 + 1.5 × stop + 2.5 × c) / 2.5;
+  - pending order on the chart price (`s` = evidenced spread): the same with `c` replaced by
+    `s + c`.
+
+  Compare against the unrounded limit and round a displayed price inward: down for a long, up
+  for a short. When advice moves to a pending order, also state how long the order is valid and
+  check the exposure window again for that validity.
+- **Valid fills.** The 1.5 ceiling is one bound; the stop is the other. A fill is valid only if
+  the geometry still holds at that price: long `stop < fill ≤ limit` and `fill < take 1`; short
+  `limit ≤ fill < stop` and `take 1 < fill`. The trigger and invalidation must also still hold
+  there. Write the whole interval: "TAKE if filled above <stop> and at or below <limit> (<basis>)"
+  (mirrored for a short). If the decision price is outside it, the actionable R:R is undefined and
+  there is no TAKE. If the interval is empty, no condition can lead to a TAKE.
+- **Unknown costs.** Name each one that applies (financing when the exposure window crosses a
+  rollover, a commission on Alex's account) and do not assume a size for it. Slippage is not one
+  of them: the fill limit already covers a worse fill. Each pip moves the limit one pip against you: lower
+  for a long, higher for a short. While any applicable cost is unknown, the limit is
+  **provisional**. Mark it so in LEVELS, and the outcome is WAIT, not TAKE: "WAIT: check <cost>;
+  TAKE if it is under <room> pips and the fill is inside <interval>". Here `room` is the distance
+  from the decision price to the limit. Costs Alex has given for his account count as evidenced.
 - **The floor binds every suggestion.** An alternative level, a condition or a "take it if"
-  clause may only point to a TAKE when it clears 1.5 by these rules. Never suggest taking a
-  setup below the floor "if you accept the lower ratio".
+  clause may only point to a TAKE when it clears 1.5 by these rules, on its own basis. Never
+  suggest taking a setup below the floor "if you accept the lower ratio". Take it?, LEVELS and
+  COMMENT must say the same thing.
 
 ## 6. Verdict
 
@@ -147,7 +163,7 @@ Stop:    <price> (<n> ATR14 <TF>), <why>
 Take 1:  <price>, <why>
 Take 2:  <price>, <why>
 R:R T1:  <x.xx> <net | gross> (<basis: ask/bid snapshot | pending order level>; <costs deducted>; <costs not evidenced>)
-Fill limit: <price> (worst entry for 1.5; each pip of unknown cost moves it one pip against you: lower for a long, higher for a short)
+Fill limit: <price> on <ask/bid | pending chart price>, valid fills <interval>, <final | provisional: unknown costs named>
 
 WHY
 - <evidence for, each point tied to data you fetched>
