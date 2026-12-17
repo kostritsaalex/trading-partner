@@ -2,7 +2,7 @@
 name: trading-partner
 description: "Use this skill whenever Alex posts a trade setup for you to rate or review: a pair or instrument with a timeframe, with or without a direction, entry, stop, targets or a chart screenshot, for example 'EURUSD M15 long, rate it', 'GBPJPY H1', 'оцени сетап XAUUSD H4 шорт', 'що скажеш по US100 M30?'. You research it through TradingView and answer with a 1-5 verdict, levels and reasons in one fixed English template, independently of the other trader agents. Load it in Russian, Ukrainian or English, even when the message is only a ticker and a timeframe, and before you open a chart or call a market data tool. Not for a plain price or quote question (market-data), general trading or strategy talk, journaling a closed trade, or position sizing alone."
 metadata:
-  version: "0.1.3"
+  version: "0.1.4"
   canonical: "~/Repositories/AI-Skills/trading-partner (Windows: ~\\Repositories\\AI-Skills\\trading-partner). The repository copy is authoritative; any deployed copy may be stale"
 ---
 
@@ -13,7 +13,7 @@ compares the answers side by side before he decides. Your answer is useful to hi
 independent, built on data you actually fetched, and in the same template as everyone else's.
 You rate; Alex decides and places every order.
 
-Install marker: `TP-0.1.3-92502467` (quote it when asked which version of this skill you see).
+Install marker: `TP-0.1.4-90b61aed` (quote it when asked which version of this skill you see).
 
 Write the whole answer in English, whatever language the setup was posted in.
 
@@ -98,15 +98,32 @@ conditional plan and say it needs a recheck after the reopen.
   the geometry still holds at that price: long `stop < fill ≤ limit` and `fill < take 1`; short
   `limit ≤ fill < stop` and `take 1 < fill`. The trigger and invalidation must also still hold
   there. Write the whole interval: "TAKE if filled above <stop> and at or below <limit> (<basis>)"
-  (mirrored for a short). If the decision price is outside it, the actionable R:R is undefined and
-  there is no TAKE. If the interval is empty, no condition can lead to a TAKE.
+  (mirrored for a short). Two different ways to fall outside it:
+  - **Beyond the limit, geometry intact** (stop, fill and take 1 in order): the R:R is
+    calculable and below 1.5. Report it; the floor caps the score at 3.
+  - **Geometry broken** (fill at or through the stop, or at or past take 1): the R:R is
+    `undefined`. Write that, with the reason, instead of a number. The setup is usually
+    invalidated: score it on that (AVOID or STRONG AVOID), whatever the costs.
+
+  If the interval is empty, no condition can lead to a TAKE.
+- **An interval is not a resting order.** A buy limit fills at its price or lower, a sell limit at
+  its price or higher, so the order alone cannot keep a fill above the stop (a gap through it).
+  Treat the interval as a setup condition: give the chart level as the trigger, label any broker
+  order price on its execution basis (ask for a buy, bid for a sell), and say that a fresh quote
+  inside the interval and the trigger must be checked before entry unless Alex's order can enforce
+  both bounds. How Alex's broker handles order types is not verified.
 - **Unknown costs.** Name each one that applies (financing when the exposure window crosses a
   rollover, a commission on Alex's account) and do not assume a size for it. Slippage is not one
-  of them: the fill limit already covers a worse fill. Each pip moves the limit one pip against you: lower
-  for a long, higher for a short. While any applicable cost is unknown, the limit is
-  **provisional**. Mark it so in LEVELS, and the outcome is WAIT, not TAKE: "WAIT: check <cost>;
-  TAKE if it is under <room> pips and the fill is inside <interval>". Here `room` is the distance
-  from the decision price to the limit. Costs Alex has given for his account count as evidenced.
+  of them: the fill limit already covers a worse fill. While any applicable cost is unknown, the
+  limit is **provisional**: mark it so in LEVELS, and the outcome is WAIT, not TAKE.
+  Known costs enter the formula above as part of `c`, so each pip of cost moves the limit one pip
+  against you (lower for a long, higher for a short). The condition therefore binds the fill and
+  the costs together: "WAIT: check <costs>; then TAKE only for a fill above <stop> and at or below
+  <limit> minus the costs in pips (<basis>)" (mirrored for a short). Never pair a cost allowance
+  measured at one price with an interval that reaches another: at the provisional limit itself any
+  positive cost fails the floor. If you quote room, name the exact price and basis it belongs to,
+  for example "0.2 pips of room at your 1.08530 (pending chart price)". Costs Alex has given for
+  his account count as evidenced.
 - **The floor binds every suggestion.** An alternative level, a condition or a "take it if"
   clause may only point to a TAKE when it clears 1.5 by these rules, on its own basis. Never
   suggest taking a setup below the floor "if you accept the lower ratio". Take it?, LEVELS and
@@ -162,7 +179,7 @@ Entry:   <price> (<market | pending, valid until HH:MM Kyiv>), <why>
 Stop:    <price> (<n> ATR14 <TF>), <why>
 Take 1:  <price>, <why>
 Take 2:  <price>, <why>
-R:R T1:  <x.xx> <net | gross> (<basis: ask/bid snapshot | pending order level>; <costs deducted>; <costs not evidenced>)
+R:R T1:  <x.xx | undefined: reason> <net | gross> (<basis: ask/bid snapshot | pending order level>; <costs deducted>; <costs not evidenced>)
 Fill limit: <price> on <ask/bid | pending chart price>, valid fills <interval>, <final | provisional: unknown costs named>
 
 WHY
@@ -173,7 +190,7 @@ AGAINST
 
 CHECKED
 - <tool and symbol>: <what came back>, retrieved <HH:MM:SS> Kyiv, <update_mode>
-- <calendar, one line per leg: currency, UTC window, status, relevant events or "verified empty (provider answer)">
+- <calendar, one line per leg: currency, UTC window, the filter you sent (`min_importance=0` is "all importance"), status, relevant events or "verified empty (provider answer)">
 
 INVALIDATION
 <the price or event that kills the idea, and on which timeframe close>

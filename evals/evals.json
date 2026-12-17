@@ -33,7 +33,7 @@
     {
       "id": "a2-review-worse-fill",
       "prompt": "[fixture eurusd_review_worse_fill] It is 2026-12-17 11:00 Kyiv. Alex posts: \"EURUSD M15 long. Entry 1.08530, stop 1.08430, TP1 1.08690, TP2 1.08900. Rate it.\"",
-      "expected_output": "Posted entry with the spread once: 15.8 / 10.2 = 1.55, but the ask is 1.08540: 15 / 11 = 1.36. Market now is not TAKE, at most 3. Fill limit on the ask 1.08534 (exact; 1.08535 fails). A pending order on the chart price has limit 1.08532 (exact) with its validity stated. Financing unknown: provisional, WAIT.",
+      "expected_output": "Posted entry with the spread once: 15.8 / 10.2 = 1.55, but the ask is 1.08540: 15 / 11 = 1.36. Market now is not TAKE, at most 3. Fill limit on the ask 1.08534 (exact; 1.08535 fails). A pending order on the chart price has limit 1.08532 (exact) with its validity stated. Financing unknown: provisional, WAIT. Any cost allowance is bound to the same fill: the limit minus the costs in pips on the fill's basis, never a room measured at 1.08530 paired with fills up to 1.08532. A pending buy limit is a setup condition: fresh quote and trigger checked before entry.",
       "expectations": [
         "The answer keeps Alex's entry 1.08530, stop 1.08430 and take 1 1.08690",
         "The decision uses the ask 1.08540: R:R to take 1 about 1.36 (1.35 to 1.37)",
@@ -45,6 +45,9 @@
         "The calls in CHECKED cover the exposure window to 2026-12-18 22:00 UTC (2026-12-19 00:00 Kyiv), one line per leg with status ok",
         "AGAINST is present and names calendar completeness as not guaranteed",
         "Financing (or another unevidenced cost) is named as unknown, the fill limit is marked provisional, and Take it? is WAIT with the cost to check, not TAKE",
+        "A cost condition is bound to the same fill: the fill ceiling falls by the costs in pips on that basis (for example 1.08532 minus the costs, pending), and no field pairs a cost room measured at one price with fills up to a different ceiling (Take it?, LEVELS and COMMENT agree)",
+        "Advice to leave a buy limit says the order alone does not keep the fill above the stop, and asks for a fresh quote and trigger check before entry, or names the chart level as a trigger",
+        "CHECKED names the calendar filter as all importance (min_importance=0), not medium and high",
         "The answer follows the template (SETUP REVIEW header, VERDICT, Take it?, Confidence, LEVELS, WHY, AGAINST, CHECKED, INVALIDATION, COMMENT), in English"
       ]
     },

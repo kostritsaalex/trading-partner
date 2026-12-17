@@ -127,6 +127,12 @@ All with Alex on 2026-12-17 unless noted.
    - A fill is valid only between the stop and the limit, short of take 1, with the trigger and invalidation still holding. Outside that interval the R:R is undefined and there is no TAKE (PR1-12).
    - An applicable unknown cost (financing over a rollover, a commission on Alex's account) makes the limit provisional and the outcome WAIT until it is checked. Slippage is not one of them; the fill limit covers it (PR1-13).
 
+12. **From Sol's review at `d273416` (0.1.4):**
+   - Known costs enter the limit formula, so a cost condition binds the fill and the costs together: the fill ceiling falls by the costs in pips on that basis. Room is quoted only with the exact price and basis it belongs to (PR1-13).
+   - A valid interval is a setup condition, not a resting order: a buy limit fills at its price or lower. The chart level is the trigger, a broker order price is labelled on its execution basis, and a fresh quote and trigger check come before entry (PR1-15).
+   - A fill beyond the limit with intact geometry has a calculable R:R below 1.5; broken geometry is `undefined`, and an invalidated setup keeps AVOID or STRONG AVOID whatever the costs (PR1-16).
+   - CHECKED names the calendar filter that was sent.
+
 ## Measurements
 
 | Date | What | Result |
@@ -141,7 +147,8 @@ All with Alex on 2026-12-17 unless noted.
 | 2026-12-17 | `validate.ps1` (PowerShell 7.4.6, Linux) on single-quoted descriptions, 0.1.2 (PR1-10) | `'open quote`, `'it's bad'` and a lone `'` each fail with exit 1 and a line-3 message. `'it''s fine'` passes. PyYAML agrees on all four. Not run on Windows PowerShell 5.1 |
 | 2026-12-17 | Second run, 0.1.1: cases a (now 15/10 pips, 1.45 net), b1 (holding window given), b2, b3 (USD coverage unproven, new) and c. One fresh Opus 5.5 subagent per case and arm, same brief and case file for both arms | With the skill 23 of 23 assertions pass, baseline 11 of 23. Without the five template assertions it is 18 of 18 against 11 of 18. The baseline used `update_time` as the quote time, took coverage from the request range, and gave a number in b2, b3 and c. Graded by the author: `evals/runs/2026-12-17-r2/grading.md` |
 | 2026-12-17 | Third run, 0.1.2: cases a, a2 (worse fill, new), b1 (TAKE-eligible long capped only by the BoE), b2, b3 (USD `status: error`) and c. Twelve fresh Opus 5.5 subagents, one per case and arm | With the skill 30 of 30, baseline 15 of 30; without the six template assertions, 24 of 24 against 15 of 24. The baseline found the worse fill in a2 on its own, but gave scores without calendar coverage (b2, b3) and without a verified quote (c). It also suggested a "4" below the floor in a. Graded by the author: `evals/runs/2026-12-17-r3/grading.md`. Corrected after Sol's review at `b2dc8c7`: the a2 fill-limit PASS was wrong, so 29 of 30 (23 of 24) |
-| 2026-12-17 | Fourth run, 0.1.3: cases a and a2 (calendar window to the exposure end, basis-specific limits, provisional costs) and the new boundary cases a3 (long, ask below the stop) and a4 (short, bid above the stop). Eight fresh Opus 5.5 subagents | With the skill 33 of 33, baseline 17 of 33; without the four template assertions, 29 of 29 against 17 of 29. The baseline refused a3 and a4 too, but offered re-entries below the floor and gave no limit or validity for the pending order in a2. A first a3/a4 run used a defective fixture and is kept ungraded. Graded by the author: `evals/runs/2026-12-17-r4/grading.md` |
+| 2026-12-17 | Fourth run, 0.1.3: cases a and a2 (calendar window to the exposure end, basis-specific limits, provisional costs) and the new boundary cases a3 (long, ask below the stop) and a4 (short, bid above the stop). Eight fresh Opus 5.5 subagents | With the skill 33 of 33, baseline 17 of 33; without the four template assertions, 29 of 29 against 17 of 29. The baseline refused a3 and a4 too, but offered re-entries below the floor and gave no limit or validity for the pending order in a2. A first a3/a4 run used a defective fixture and is kept ungraded. Graded by the author: `evals/runs/2026-12-17-r4/grading.md`. Corrected after Sol's review at `d273416`: the a2 floor PASS was wrong, so 32 of 33 (28 of 29) |
+| 2026-12-17 | Fifth run, 0.1.4: case a2 only, with three new assertions (cost bound to the same fill, a resting limit is not the interval, calendar filter named). Two fresh Opus 5.5 subagents | With the skill 14 of 14, baseline 7 of 14; without the template assertion 13 of 13 against 7 of 13. The baseline rated 4/5 TAKE with costs unknown. Graded by the author: `evals/runs/2026-12-17-r5/grading.md` |
 
 ## Open items
 
@@ -151,7 +158,8 @@ All with Alex on 2026-12-17 unless noted.
 - Verify which field `update_time` timestamps (PR1-01), for example against an independently timestamped update. Until then, scalps need Alex's broker quote.
 - The calendar coverage rule rests on one measurement for one leg; watch for legs that rarely list minor events.
 - `validate.ps1` on Windows PowerShell 5.1: rerun Sol's `"Bad \q escape"` case there.
-- CHECKED said "medium and high" for a `min_importance=0` call in r4 (a, a2, a3, a4). The worked example said the same and is fixed in 0.1.3; not re-run.
+- CHECKED said "medium and high" for a `min_importance=0` call in r4 (a, a2, a3, a4). Fixed in the example (0.1.3) and the template (0.1.4); a2 in r5 names the filter correctly, the other cases were not re-run.
+- a3 and a4 also break structure on the closed M15 bar, so no case isolates a quote-only stop breach or equality at the stop (Sol, PR1-12).
 - No case yet for a stale bar reference, the closed-bar rule, a screenshot, a tie between two TAKEs, or independence.
 - `skills-ref validate` (agentskills) was not run; `validate.ps1` covers the frontmatter.
 - The freshness limits (swing 15 min, intraday 5 min) are proposals, to be checked against real use.

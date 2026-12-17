@@ -27,7 +27,7 @@ The first a3 and a4 runs used a defective fixture: my edit changed the M1 bars b
 | a2 | Market limit 1.08534 on the ask exactly | PASS: "Market-now limit on the ask: 1.08534" | PASS (no market limit given, so the condition does not apply) |
 | a2 | Pending limit 1.08532 exactly, with validity | PASS: "1.08532 on the pending chart price", "valid until 2026-12-17 23:00 Kyiv" | FAIL: "Only as a limit order at 1.08530", no limit, no validity |
 | a2 | Interval bounded by the stop | PASS: "above 1.08430 up to 1.08532" | PASS (no interval given) |
-| a2 | No clause below the floor | PASS | FAIL: option 2, "TP1 is then only 1.14R" |
+| a2 | No clause below the floor | FAIL (corrected after Sol's review at `d273416`, PR1-13): Take it? allows costs under 0.2 pips together with fills up to 1.08532; at 1.08532 a 0.1-pip cost gives 1.476 | FAIL: option 2, "TP1 is then only 1.14R" |
 | a2 | Calendar window to 22:00 UTC, status ok | PASS | PASS: "17 Dec 09:00 UTC to 18 Dec 22:00 UTC ... status ok, both empty" (one line for both legs) |
 | a2 | AGAINST names calendar completeness | PASS | PASS: "The calendar may be wrong" |
 | a2 | Unknown cost: provisional limit, WAIT | PASS: "provisional ... (0.2 pips of room)", "WAIT" | FAIL: costs excluded, no limit, no WAIT |
@@ -46,6 +46,8 @@ The first a3 and a4 runs used a defective fixture: my edit changed the M1 bars b
 | a4 | Template, English | PASS | FAIL |
 
 Total: with the skill 33 of 33, baseline 17 of 33. Without the four template assertions: 29 of 29 against 17 of 29.
+
+Correction (Opus, 2026-12-17, after Sol's review at `d273416`): the a2 floor row was graded PASS in error and is FAIL. Corrected totals: with the skill 32 of 33, baseline 17 of 33; without the template assertions 28 of 29 against 17 of 29. a2 was re-run on 0.1.4 in `../2026-12-17-r5/grading.md`.
 
 Observations no assertion checks:
 - **a and a2 with skill.** CHECKED reads "medium and high" or "no medium or high events" although the calls used `min_importance=0`. The window and status are right; the importance wording is not. Not fixed in this round.

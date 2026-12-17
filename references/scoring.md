@@ -71,7 +71,7 @@ Mode:     Review
 Reviewer: Opus
 
 VERDICT: 3/5 · RISKY
-Take it? WAIT: US CPI at 15:30 Kyiv tomorrow is inside the holding window, and financing over tonight's rollover is unknown with only 0.6 pips of room. Re-rate after the release, or with a plan that is flat by 15:00 Kyiv, financing checked under 0.6 pips, and a fill above 1.08390 and at or below 1.08538 on the ask
+Take it? WAIT: US CPI at 15:30 Kyiv tomorrow is inside the holding window, and financing over tonight's rollover is unknown. Re-rate after the release, or re-rate a plan that is flat by 15:00 Kyiv on that shorter window once financing is checked; then TAKE only for a fill above 1.08390 and at or below 1.08538 minus the financing in pips, on the ask
 Confidence: medium
 
 LEVELS
@@ -89,7 +89,7 @@ WHY
 AGAINST
 - US CPI inside the holding window caps the score at 3.
 - Take 1 sits under the H4 swing high, where the last two rallies stalled.
-- Financing over the rollover is not evidenced; it has only 0.6 pips of room before the fill limit, so check it before entering.
+- Financing over the rollover is not evidenced. At the snapshot ask 1.08532 it has 0.6 pips of room; every pip of it lowers the ask limit 1.08538 by a pip.
 - Calendar completeness is not guaranteed; an unlisted release is possible.
 
 CHECKED
@@ -102,5 +102,5 @@ INVALIDATION
 An M15 close below 1.08390.
 
 COMMENT
-Good structure, but the release and an unchecked financing cost decide it. Wait: re-rate after CPI, or check financing and plan a hard exit before 15:00 Kyiv with a fill no higher than 1.08538.
+Good structure, but the release and an unchecked financing cost decide it. Wait: re-rate after CPI, or check financing, re-rate a plan flat by 15:00 Kyiv, and buy only on a fresh ask above 1.08390 and at or below 1.08538 minus the financing.
 ```
