@@ -21,8 +21,9 @@ Start from what the setup is, then apply caps.
 Apply every cap that fits; the lowest one wins.
 
 - **R:R to take 1 below 1.5** (net when costs are evidenced, else gross and labelled gross): at
-  most 3. An applicable unknown cost makes the fill limit provisional and the outcome WAIT until
-  it is checked (`SKILL.md`, section 5).
+  most 3. An applicable unknown cost makes the fill limit provisional and caps a setup otherwise
+  eligible for TAKE at WAIT until it is checked; an invalidated setup keeps AVOID or STRONG AVOID
+  (`SKILL.md`, section 5).
 - **Against the controlling trend without a confirmed reversal**: at most 3 (see "Trend").
 - **Release in the exposure window** (see "Events"): at most 3, or WAIT.
 - **Supplied levels on the wrong side** (`SKILL.md`, section 5): no TAKE; usually 2.
@@ -80,7 +81,7 @@ Stop:    1.08390 (1.1 ATR14 M15), below the 08:00 swing low that the retest must
 Take 1:  1.08760, last confirmed H4 swing high
 Take 2:  1.08950, prior week high
 R:R T1:  1.61 net (basis: ask snapshot 1.08532, spread inside it: 22.8 / 14.2; financing over the rollover not evidenced)
-Fill limit: 1.08538 on the ask, valid fills above 1.08390 up to 1.08538, provisional: financing over the rollover unknown
+Fill limit: 1.08538 on the ask, provisional ceiling before financing. Valid asks after financing is checked: above 1.08390 and at or below 1.08538 minus the financing in pips, rounded down to the price tick
 
 WHY
 - D1 up: higher swing highs and lows since 2026-12-09; H4 up, last confirmed swing low 1.08240.

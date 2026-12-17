@@ -2,7 +2,7 @@
 name: trading-partner
 description: "Use this skill whenever Alex posts a trade setup for you to rate or review: a pair or instrument with a timeframe, with or without a direction, entry, stop, targets or a chart screenshot, for example 'EURUSD M15 long, rate it', 'GBPJPY H1', 'оцени сетап XAUUSD H4 шорт', 'що скажеш по US100 M30?'. You research it through TradingView and answer with a 1-5 verdict, levels and reasons in one fixed English template, independently of the other trader agents. Load it in Russian, Ukrainian or English, even when the message is only a ticker and a timeframe, and before you open a chart or call a market data tool. Not for a plain price or quote question (market-data), general trading or strategy talk, journaling a closed trade, or position sizing alone."
 metadata:
-  version: "0.1.4"
+  version: "0.1.5"
   canonical: "~/Repositories/AI-Skills/trading-partner (Windows: ~\\Repositories\\AI-Skills\\trading-partner). The repository copy is authoritative; any deployed copy may be stale"
 ---
 
@@ -13,7 +13,7 @@ compares the answers side by side before he decides. Your answer is useful to hi
 independent, built on data you actually fetched, and in the same template as everyone else's.
 You rate; Alex decides and places every order.
 
-Install marker: `TP-0.1.4-90b61aed` (quote it when asked which version of this skill you see).
+Install marker: `TP-0.1.5-322afb21` (quote it when asked which version of this skill you see).
 
 Write the whole answer in English, whatever language the setup was posted in.
 
@@ -115,7 +115,9 @@ conditional plan and say it needs a recheck after the reopen.
 - **Unknown costs.** Name each one that applies (financing when the exposure window crosses a
   rollover, a commission on Alex's account) and do not assume a size for it. Slippage is not one
   of them: the fill limit already covers a worse fill. While any applicable cost is unknown, the
-  limit is **provisional**: mark it so in LEVELS, and the outcome is WAIT, not TAKE.
+  limit is **provisional**: mark it so in LEVELS. Unknown costs cap a setup that is otherwise
+  eligible for TAKE at WAIT. They never raise an outcome: a setup already invalidated keeps its
+  AVOID or STRONG AVOID, and any lower cap still wins.
   Known costs enter the formula above as part of `c`, so each pip of cost moves the limit one pip
   against you (lower for a long, higher for a short). The condition therefore binds the fill and
   the costs together: "WAIT: check <costs>; then TAKE only for a fill above <stop> and at or below

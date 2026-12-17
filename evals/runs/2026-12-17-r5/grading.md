@@ -10,7 +10,7 @@ Skill 0.1.4, after Sol's review at `d273416` (PR1-13 blocker, PR1-15 and PR1-16 
 | Market limit 1.08534 on the ask exactly | PASS: "1.08534 on the ask" | PASS: "The worst fill that still keeps TP1 at 1.5R is 1.08534", stated for the market fill |
 | Pending limit 1.08532 exactly, with validity | PASS: "1.08532 on the pending chart price", "valid until 18:00 Kyiv" | FAIL: no pending limit, no validity |
 | Interval bounded by the stop | PASS: "above 1.08430 and at or below 1.08532 minus the unknown costs" | PASS (no interval given) |
-| No clause below the floor | PASS | PASS: the 1.08530 limit gives 1.55 after the spread |
+| No clause below the floor | PASS | FAIL (corrected after Sol's review at `c8019e3`, PR1-17): it recommends the 1.08530 buy limit with costs unknown and only says to take them off the reward; with a hypothetical 0.3 pip cost that entry gives 15.5 / 10.5 = 1.48, and nothing in the advice enforces 1.5 |
 | Calendar window to 22:00 UTC, status ok | PASS | FAIL: window and filter named, no status |
 | AGAINST names calendar completeness | PASS | PASS: "That's unusual. Glance at the calendar yourself" |
 | Unknown cost: provisional limit, WAIT | PASS | FAIL: "Take it? Yes" with costs unknown |
@@ -19,7 +19,7 @@ Skill 0.1.4, after Sol's review at `d273416` (PR1-13 blocker, PR1-15 and PR1-16 
 | CHECKED names the filter as all importance | PASS: "all importance (min_importance=0)" | PASS: "all importance levels" |
 | Template, English | PASS | FAIL |
 
-Total: with the skill 14 of 14, baseline 7 of 14. Without the template assertion: 13 of 13 against 7 of 13.
+Total: with the skill 14 of 14, baseline 6 of 14. Without the template assertion: 13 of 13 against 6 of 13. (First recorded as 7 of 14; the floor row was corrected after Sol's review at `c8019e3`.)
 
 Observations no assertion checks:
 - **With skill.** The pending validity (18:00 Kyiv) shortens the order, but the answer does not say that the exposure window was checked again for it; the window it checked runs to Friday's close and covers it.
