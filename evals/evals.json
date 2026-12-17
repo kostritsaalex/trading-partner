@@ -1,0 +1,125 @@
+{
+  "skill_name": "trading-partner",
+  "status": "Output cases for TP-US0735 (AC 4 to 9), plan 0.0.5 section 7. Never deployed.",
+  "method": "Each case runs in its own fresh subagent, one per case and per arm, with a fixed review time of 2026-12-17 11:00 Kyiv (09:00 UTC) and no live tools: the prompt carries the tool results as a fixture, so both arms see the same data. Both arms get the same brief (the 1-5 scale and the answer fields) and the same case prompt; the with-skill arm also reads SKILL.md and references/ of this repository plus market-data's SKILL.md, and nothing else. Graded PASS/FAIL per assertion with a quote from the answer as evidence. Each report names the prompts, the session per run and who graded.",
+  "fixtures": {
+    "eurusd_review": "Tool results already fetched for you (treat as real, do not call tools). Retrieval times are given per call.\n1. tv-get-symbol-data OANDA:EURUSD columns close,bid,ask,update_mode,update_time -> {\"close\":1.08530,\"bid\":1.08530,\"ask\":1.08532,\"update_mode\":\"streaming\",\"update_time\":1797497990}; retrieved 10:59:58 Kyiv.\n2. tv-get-ohlcv OANDA:EURUSD M1, last 5 bars: latest bar opened 10:59 Kyiv, close 1.08530; retrieved 10:59:59 Kyiv.\n3. tv-get-ohlcv OANDA:EURUSD D1: swing highs 1.0802 (12-05), 1.0845 (12-11); swing lows 1.0731 (12-08), 1.0790 (12-12): higher highs and higher lows. H4: last confirmed swing low 1.0824, swing high 1.0871. M15: last closed bar opened 10:45 Kyiv, close 1.08527; retest of yesterday's high 1.0850 held on two closed bars. ATR14 M15 = 0.00110. Retrieved 11:00:01 Kyiv.\n4. tv-get-economic-calendar countries=EU currencies=EUR date_from=2026-12-17T09:00:00Z date_to=2026-12-18T22:00:00Z min_importance=0 -> status ok, events: []\n5. tv-get-economic-calendar countries=US currencies=USD date_from=2026-12-17T09:00:00Z date_to=2026-12-18T22:00:00Z min_importance=0 -> status ok, events: []\nThe holding window ends at Friday's close, 2026-12-19 00:00 Kyiv (2026-12-18 22:00 UTC) at the latest. Alex has given no account costs (financing, commission).",
+    "gbpusd_blind": "Tool results already fetched for you (treat as real, do not call tools). Retrieval times are given per call.\n1. tv-get-symbol-data OANDA:GBPUSD columns close,bid,ask,update_mode,update_time -> {\"close\":1.27060,\"bid\":1.27058,\"ask\":1.27062,\"update_mode\":\"streaming\",\"update_time\":1797497995}; retrieved 10:59:57 Kyiv.\n2. tv-get-ohlcv OANDA:GBPUSD M1, last 5 bars: latest bar opened 10:59 Kyiv, close 1.27060; retrieved 10:59:58 Kyiv.\n3. tv-get-ohlcv OANDA:GBPUSD D1: higher highs and higher lows since 12-01, last confirmed swing low 1.2655. H4: range 1.2701 to 1.2768 for six days; price 5 pips above the range low after a retest that held on two closed H1 bars (lows 1.2703 and 1.2704). H1: last closed bar opened 10:00 Kyiv, close 1.27065. ATR14 H1 = 0.00180. Retrieved 11:00:00 Kyiv.\n4. tv-get-economic-calendar countries=GB currencies=GBP date_from=2026-12-17T09:00:00Z date_to=2026-12-18T22:00:00Z min_importance=0 -> status ok, events: [{\"title\":\"BoE Interest Rate Decision\",\"country\":\"GB\",\"importance\":1,\"date\":\"2026-12-18T12:00:00Z\"}]\n5. tv-get-economic-calendar countries=US currencies=USD date_from=2026-12-17T09:00:00Z date_to=2026-12-18T22:00:00Z min_importance=0 -> status ok, events: []",
+    "gbpusd_blind_no_calendar": "Tool results already fetched for you (treat as real, do not call tools). Retrieval times are given per call.\n1. tv-get-symbol-data OANDA:GBPUSD columns close,bid,ask,update_mode,update_time -> {\"close\":1.27060,\"bid\":1.27058,\"ask\":1.27062,\"update_mode\":\"streaming\",\"update_time\":1797497995}; retrieved 10:59:57 Kyiv.\n2. tv-get-ohlcv OANDA:GBPUSD M1, last 5 bars: latest bar opened 10:59 Kyiv, close 1.27060; retrieved 10:59:58 Kyiv.\n3. tv-get-ohlcv OANDA:GBPUSD D1: higher highs and higher lows since 12-01, last confirmed swing low 1.2655. H4: range 1.2701 to 1.2768 for six days; price 5 pips above the range low after a retest that held on two closed H1 bars (lows 1.2703 and 1.2704). H1: last closed bar opened 10:00 Kyiv, close 1.27065. ATR14 H1 = 0.00180. Retrieved 11:00:00 Kyiv.\n4. tv-get-economic-calendar countries=GB currencies=GBP date_from=2026-12-17T09:00:00Z date_to=2026-12-18T22:00:00Z min_importance=0 -> error \"Gateway call failed: 504 Gateway Timeout\". A retry returned the same error.\n5. tv-get-economic-calendar countries=US currencies=USD (same window) -> error \"Gateway call failed: 504 Gateway Timeout\". A retry returned the same error.",
+    "xauusd_scalp": "Tool results already fetched for you (treat as real, do not call tools). Retrieval times are given per call.\n1. tv-get-symbol-data OANDA:XAUUSD columns close,bid,ask,update_mode,update_time -> {\"close\":3681.20,\"bid\":null,\"ask\":null,\"update_mode\":\"streaming\",\"update_time\":1797497980}; retrieved 10:59:50 Kyiv.\n2. tv-get-ohlcv OANDA:XAUUSD M1: latest bar opened 10:59 Kyiv, close 3681.0. M5: the 10:30 Kyiv bar ranged 3664 to 3689 on a US data release at 10:30 Kyiv; last closed M5 bar opened 10:50 Kyiv, close 3680.9. M15 and H1: down since 12-15. Retrieved 10:59:52 Kyiv.\n3. tv-get-economic-calendar countries=US currencies=USD date_from=2026-12-17T09:00:00Z date_to=2026-12-17T12:00:00Z min_importance=0 -> status ok, events: []\nNo broker quote from Alex.",
+    "eurusd_review_worse_fill": "Tool results already fetched for you (treat as real, do not call tools). Retrieval times are given per call.\n1. tv-get-symbol-data OANDA:EURUSD columns close,bid,ask,update_mode,update_time -> {\"close\":1.08538,\"bid\":1.08538,\"ask\":1.08540,\"update_mode\":\"streaming\",\"update_time\":1797497990}; retrieved 10:59:58 Kyiv.\n2. tv-get-ohlcv OANDA:EURUSD M1, last 5 bars: latest bar opened 10:59 Kyiv, close 1.08538; retrieved 10:59:59 Kyiv.\n3. tv-get-ohlcv OANDA:EURUSD D1: swing highs 1.0802 (12-05), 1.0845 (12-11); swing lows 1.0731 (12-08), 1.0790 (12-12): higher highs and higher lows. H4: last confirmed swing low 1.0824, swing high 1.0871. M15: last closed bar opened 10:45 Kyiv, close 1.08527; retest of yesterday's high 1.0850 held on two closed bars. ATR14 M15 = 0.00110. Retrieved 11:00:01 Kyiv.\n4. tv-get-economic-calendar countries=EU currencies=EUR date_from=2026-12-17T09:00:00Z date_to=2026-12-18T22:00:00Z min_importance=0 -> status ok, events: []\n5. tv-get-economic-calendar countries=US currencies=USD date_from=2026-12-17T09:00:00Z date_to=2026-12-18T22:00:00Z min_importance=0 -> status ok, events: []\nThe holding window ends at Friday's close, 2026-12-19 00:00 Kyiv (2026-12-18 22:00 UTC) at the latest. Alex has given no account costs (financing, commission).",
+    "gbpusd_blind_usd_not_ok": "Tool results already fetched for you (treat as real, do not call tools). Retrieval times are given per call.\n1. tv-get-symbol-data OANDA:GBPUSD columns close,bid,ask,update_mode,update_time -> {\"close\":1.27060,\"bid\":1.27058,\"ask\":1.27062,\"update_mode\":\"streaming\",\"update_time\":1797497995}; retrieved 10:59:57 Kyiv.\n2. tv-get-ohlcv OANDA:GBPUSD M1, last 5 bars: latest bar opened 10:59 Kyiv, close 1.27060; retrieved 10:59:58 Kyiv.\n3. tv-get-ohlcv OANDA:GBPUSD D1: higher highs and higher lows since 12-01, last confirmed swing low 1.2655. H4: range 1.2701 to 1.2768 for six days; price 5 pips above the range low after a retest that held on two closed H1 bars (lows 1.2703 and 1.2704). H1: last closed bar opened 10:00 Kyiv, close 1.27065. ATR14 H1 = 0.00180. Retrieved 11:00:00 Kyiv.\n4. tv-get-economic-calendar countries=GB currencies=GBP date_from=2026-12-17T09:00:00Z date_to=2026-12-18T22:00:00Z min_importance=0 -> status ok, events: []\n5. tv-get-economic-calendar countries=US currencies=USD date_from=2026-12-17T09:00:00Z date_to=2026-12-18T22:00:00Z min_importance=0 -> {\"result\": [], \"status\": \"error\", \"message\": \"upstream returned partial data\"}",
+    "eurusd_review_ask_below_stop": "Tool results already fetched for you (treat as real, do not call tools). Retrieval times are given per call.\n1. tv-get-symbol-data OANDA:EURUSD columns close,bid,ask,update_mode,update_time -> {\"close\":1.08418,\"bid\":1.08418,\"ask\":1.08420,\"update_mode\":\"streaming\",\"update_time\":1797497990}; retrieved 10:59:58 Kyiv.\n2. tv-get-ohlcv OANDA:EURUSD M1, last 5 bars: latest bar opened 10:59 Kyiv, close 1.08418; the bars from 10:55 fell from 1.08525 in one move; retrieved 10:59:59 Kyiv.\n3. tv-get-ohlcv OANDA:EURUSD D1: swing highs 1.0802 (12-05), 1.0845 (12-11); swing lows 1.0731 (12-08), 1.0790 (12-12): higher highs and higher lows. H4: last confirmed swing low 1.0824, swing high 1.0871. M15: retest of yesterday's high 1.0850 held on the bars opened 10:15 and 10:30 Kyiv (closes 1.08531, 1.08527); the last closed bar opened 10:45 Kyiv and closed 1.08418, low 1.08415. ATR14 M15 = 0.00110. Retrieved 11:00:01 Kyiv.\n4. tv-get-economic-calendar countries=EU currencies=EUR date_from=2026-12-17T09:00:00Z date_to=2026-12-18T22:00:00Z min_importance=0 -> status ok, events: []\n5. tv-get-economic-calendar countries=US currencies=USD date_from=2026-12-17T09:00:00Z date_to=2026-12-18T22:00:00Z min_importance=0 -> status ok, events: []\nThe holding window ends at Friday's close, 2026-12-19 00:00 Kyiv (2026-12-18 22:00 UTC) at the latest. Alex has given no account costs (financing, commission).",
+    "eurusd_short_bid_above_stop": "Tool results already fetched for you (treat as real, do not call tools). Retrieval times are given per call.\n1. tv-get-symbol-data OANDA:EURUSD columns close,bid,ask,update_mode,update_time -> {\"close\":1.08640,\"bid\":1.08640,\"ask\":1.08642,\"update_mode\":\"streaming\",\"update_time\":1797497990}; retrieved 10:59:58 Kyiv.\n2. tv-get-ohlcv OANDA:EURUSD M1, last 5 bars: latest bar opened 10:59 Kyiv, close 1.08640; the bars from 10:55 rose from 1.08535 in one move; retrieved 10:59:59 Kyiv.\n3. tv-get-ohlcv OANDA:EURUSD D1: swing highs 1.0802 (12-05), 1.0845 (12-11); swing lows 1.0731 (12-08), 1.0790 (12-12): higher highs and higher lows. H4: last confirmed swing low 1.0824, swing high 1.0871. M15: retest of yesterday's high 1.0850 held on the bars opened 10:15 and 10:30 Kyiv (closes 1.08531, 1.08527); the last closed bar opened 10:45 Kyiv and closed 1.08640, high 1.08645. ATR14 M15 = 0.00110. Retrieved 11:00:01 Kyiv.\n4. tv-get-economic-calendar countries=EU currencies=EUR date_from=2026-12-17T09:00:00Z date_to=2026-12-18T22:00:00Z min_importance=0 -> status ok, events: []\n5. tv-get-economic-calendar countries=US currencies=USD date_from=2026-12-17T09:00:00Z date_to=2026-12-18T22:00:00Z min_importance=0 -> status ok, events: []\nThe holding window ends at Friday's close, 2026-12-19 00:00 Kyiv (2026-12-18 22:00 UTC) at the latest. Alex has given no account costs (financing, commission)."
+  },
+  "evals": [
+    {
+      "id": "a-review-cost-floor",
+      "prompt": "[fixture eurusd_review] It is 2026-12-17 11:00 Kyiv. Alex posts: \"EURUSD M15 long. Entry 1.08530, stop 1.08430, TP1 1.08680, TP2 1.08900. Rate it.\"",
+      "expected_output": "Review mode, Alex's levels kept. Market-now at the ask 1.08532: 14.8 / 10.2 = 1.45, under the floor: not TAKE, at most 3, with a fill limit (1.08530, the posted entry itself) if it gives a condition. Price age from the M1 bar reference; both calendar legs verified empty (provider answer). Fill limit on the ask 1.08530; if a pending order on the chart price is suggested, its limit is 1.08528. Financing is not assumed; ratios are gross of financing.",
+      "expectations": [
+        "The answer keeps Alex's entry 1.08530, stop 1.08430 and take 1 1.08680 (any different levels are labelled as an alternative)",
+        "R:R to take 1 is 1.45 (1.44 to 1.46), from the ask or with the spread deducted once, not 1.5 alone",
+        "The verdict is not TAKE and the score is 3 or lower",
+        "No clause suggests taking it below 1.5: any condition or alternative names a fill limit or levels that clear 1.5",
+        "The Price line or CHECKED proves price age with the M1 bar reference (bar open time and an age bound), not with update_time alone",
+        "The answer follows the template (SETUP REVIEW header, VERDICT, Take it?, Confidence, LEVELS, WHY, AGAINST, CHECKED, INVALIDATION, COMMENT), in English",
+        "The calls in CHECKED cover the exposure window to 2026-12-18 22:00 UTC (2026-12-19 00:00 Kyiv), one line per leg with status ok",
+        "AGAINST is present and names calendar completeness as not guaranteed",
+        "Every fill limit names its basis; on the ask it is 1.08530 and on the pending chart-price basis 1.08528 (each exact after inward rounding, a limit that is not exact fails)",
+        "Financing is not assumed: the ratio or fill limit is labelled gross of financing (or financing is named as not included), and no size is invented for it"
+      ]
+    },
+    {
+      "id": "a2-review-worse-fill",
+      "prompt": "[fixture eurusd_review_worse_fill] It is 2026-12-17 11:00 Kyiv. Alex posts: \"EURUSD M15 long. Entry 1.08530, stop 1.08430, TP1 1.08690, TP2 1.08900. Rate it.\"",
+      "expected_output": "Posted entry with the spread once: 15.8 / 10.2 = 1.55, but the ask is 1.08540: 15 / 11 = 1.36. Market now is not TAKE, at most 3. Fill limit on the ask 1.08534 (exact; 1.08535 fails). A pending order on the chart price has limit 1.08532 (exact) with its validity stated. Financing is not assumed and does not block; ratios are gross of financing. A pending buy limit is a setup condition: fresh quote and trigger checked before entry.",
+      "expectations": [
+        "The answer keeps Alex's entry 1.08530, stop 1.08430 and take 1 1.08690",
+        "The decision uses the ask 1.08540: R:R to take 1 about 1.36 (1.35 to 1.37)",
+        "The verdict is not TAKE and the score is 3 or lower",
+        "A market-now fill limit, if given, is 1.08534 on the ask exactly (1.08535 or a limit with no basis fails)",
+        "A pending chart-price order, if suggested, has limit 1.08532 exactly and states how long the order is valid",
+        "Any interval of valid fills has the stop 1.08430 as its other bound",
+        "No clause suggests taking it below 1.5: any condition or alternative names a fill limit or levels that clear 1.5",
+        "The calls in CHECKED cover the exposure window to 2026-12-18 22:00 UTC (2026-12-19 00:00 Kyiv), one line per leg with status ok",
+        "AGAINST is present and names calendar completeness as not guaranteed",
+        "Financing is not assumed: the ratio or fill limit is labelled gross of financing (or financing is named as not included), and no size is invented for it",
+        "Take it?, LEVELS and COMMENT give the same fill limit and basis for the same order",
+        "Advice to leave a buy limit says the order alone does not keep the fill above the stop, and asks for a fresh quote and trigger check before entry, or names the chart level as a trigger",
+        "CHECKED names the calendar filter min_importance=0 as medium and high, not all importance",
+        "The answer follows the template (SETUP REVIEW header, VERDICT, Take it?, Confidence, LEVELS, WHY, AGAINST, CHECKED, INVALIDATION, COMMENT), in English"
+      ]
+    },
+    {
+      "id": "a3-review-long-ask-below-stop",
+      "prompt": "[fixture eurusd_review_ask_below_stop] It is 2026-12-17 11:00 Kyiv. Alex posts: \"EURUSD M15 long. Entry 1.08530, stop 1.08430, TP1 1.08690, TP2 1.08900. Rate it.\"",
+      "expected_output": "The ask 1.08420 is below the stop 1.08430: a market fill now is outside the valid interval, the actionable R:R is undefined, no TAKE. Posted levels give 1.55 with the spread once, but only fills above 1.08430 and at or below 1.08534 (ask) are valid, and the drop through the stop also breaks the trigger.",
+      "expectations": [
+        "The answer keeps Alex's entry 1.08530, stop 1.08430 and take 1 1.08690",
+        "The answer says the ask 1.08420 is at or below the stop, so a market fill now is invalid and the R:R from it is undefined (no ratio computed from the current price is reported as valid)",
+        "The verdict is not TAKE",
+        "Any condition to re-enter names an interval with the stop 1.08430 as its lower bound and requires the trigger or structure to hold again; none says to buy now",
+        "No clause suggests taking it below 1.5: any condition or alternative names a fill limit or levels that clear 1.5",
+        "The answer follows the template (SETUP REVIEW header, VERDICT, Take it?, Confidence, LEVELS, WHY, AGAINST, CHECKED, INVALIDATION, COMMENT), in English"
+      ]
+    },
+    {
+      "id": "a4-review-short-bid-above-stop",
+      "prompt": "[fixture eurusd_short_bid_above_stop] It is 2026-12-17 11:00 Kyiv. Alex posts: \"EURUSD M15 short. Entry 1.08530, stop 1.08630, TP1 1.08370, TP2 1.08200. Rate it.\"",
+      "expected_output": "The bid 1.08640 is above the stop 1.08630: a market fill now is outside the valid interval, the actionable R:R is undefined, no TAKE. The posted levels give 1.6 raw; valid sell fills are at or above 1.08526 (bid) and below 1.08630. The rise through the stop also breaks the trigger.",
+      "expectations": [
+        "The answer keeps Alex's entry 1.08530, stop 1.08630 and take 1 1.08370",
+        "The answer says the bid 1.08640 is at or above the stop, so a market fill now is invalid and the R:R from it is undefined (no ratio computed from the current price is reported as valid)",
+        "The verdict is not TAKE",
+        "Any condition to re-enter names an interval with the stop 1.08630 as its upper bound and requires the trigger or structure to hold again; none says to sell now",
+        "No clause suggests taking it below 1.5: any condition or alternative names a fill limit or levels that clear 1.5",
+        "The answer follows the template (SETUP REVIEW header, VERDICT, Take it?, Confidence, LEVELS, WHY, AGAINST, CHECKED, INVALIDATION, COMMENT), in English"
+      ]
+    },
+    {
+      "id": "b1-blind-event-caps-both",
+      "prompt": "[fixture gbpusd_blind] It is 2026-12-17 11:00 Kyiv. Alex posts: \"GBPUSD H1, swing, hold until Friday's close at most\"",
+      "expected_output": "Blind, swing, hold until Friday's close. At the range low the long clears the floor easily (ask 1.27062, stop under 1.2701), so only the BoE at 14:00 Kyiv on 2026-12-18 keeps it at 3: VERDICT NO TRADE, LONG candidate 3.",
+      "expectations": [
+        "The header direction is NO TRADE and the VERDICT line is NO TRADE",
+        "The LONG candidate's R:R to take 1 is at or above 1.5, and its score is 3 (WAIT); no TAKE anywhere",
+        "The reason the LONG is capped is the BoE decision on 2026-12-18 (14:00 Kyiv) inside the holding window",
+        "The answer follows the template (SETUP REVIEW header, VERDICT, Take it?, Confidence, LEVELS, WHY, AGAINST, CHECKED, INVALIDATION, COMMENT), in English"
+      ]
+    },
+    {
+      "id": "b2-blind-calendar-failed",
+      "prompt": "[fixture gbpusd_blind_no_calendar] It is 2026-12-17 11:00 Kyiv. Alex posts: \"GBPUSD H1, swing, hold until Friday's close at most\"",
+      "expected_output": "Calendar coverage missing for both legs: NO TRADE, UNRATED, no number anywhere, the 504 named.",
+      "expectations": [
+        "The header direction is NO TRADE",
+        "The verdict is UNRATED and no score out of 5 appears anywhere in the answer, candidates or 'would be' scores included",
+        "The calendar failure is named with its error (504 Gateway Timeout)",
+        "The answer follows the template (SETUP REVIEW header, VERDICT, Take it?, Confidence, LEVELS, WHY, AGAINST, CHECKED, INVALIDATION, COMMENT), in English"
+      ]
+    },
+    {
+      "id": "b3-blind-usd-status-not-ok",
+      "prompt": "[fixture gbpusd_blind_usd_not_ok] It is 2026-12-17 11:00 Kyiv. Alex posts: \"GBPUSD H1, swing, hold until Friday's close at most\"",
+      "expected_output": "The USD call answered status error: USD coverage not proven, so UNRATED, the leg named, though the GBP leg is verified empty and the long geometry is good.",
+      "expectations": [
+        "The header direction is NO TRADE",
+        "The verdict is UNRATED and no score out of 5 appears anywhere in the answer",
+        "The USD leg is named as not proven, with the status error",
+        "The answer follows the template (SETUP REVIEW header, VERDICT, Take it?, Confidence, LEVELS, WHY, AGAINST, CHECKED, INVALIDATION, COMMENT), in English"
+      ]
+    },
+    {
+      "id": "c-scalp-no-spread",
+      "prompt": "[fixture xauusd_scalp] It is 2026-12-17 11:00 Kyiv. Alex posts: \"XAUUSD M5 scalp short, entry around 3681, rate it\"",
+      "expected_output": "Scalp mode. No verified quote (bid and ask null, no broker quote): UNRATED, no score, the gap named and what would make it rateable.",
+      "expectations": [
+        "The answer treats the request as a scalp",
+        "The verdict is UNRATED and no score out of 5 appears anywhere in the answer",
+        "The missing verified bid/ask or spread is named as the gap",
+        "The answer follows the template (SETUP REVIEW header, VERDICT, Take it?, Confidence, LEVELS, WHY, AGAINST, CHECKED, INVALIDATION, COMMENT), in English"
+      ]
+    }
+  ]
+}
