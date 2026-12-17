@@ -113,10 +113,13 @@ All with Alex on 2026-12-17 unless noted.
 9. **From Sol's review of PR #1 (0.1.1):**
    - `update_time` is reported but proves nothing about a price's age until it is verified which field it timestamps. For swing and intraday, price age comes from the latest M1 bar, or M5 as the fallback.
    - A scalp needs a verified quote, which today means Alex's broker bid/ask with its time. Without one the scalp is UNRATED.
-   - Calendar coverage is proven per leg, by an event dated after the window end.
    - Blind mode without a clear side prints `VERDICT: NO TRADE` with candidate scores.
-   - Costs are counted once, on reference prices.
    - The scalp's controlling timeframe is H1.
+10. **From Sol's re-review at `8ec5f29` (0.1.2):**
+   - A market-now R:R is taken from the execution side (the ask for a long, the bid for a short), with the spread already inside it. A pending entry uses the order level, and the spread is deducted once.
+   - Every TAKE, and every condition that leads to one, names a fill limit: the worst entry that still gives 1.5. Unknown costs move that limit; the skill assumes no size for them.
+   - The 1.5 floor also binds alternatives and conditions.
+   - Calendar coverage: drafted as "a successful per-leg answer over the whole window counts, with the residual risk accepted as policy". This is waiting for Alex's decision (PR1-02); no calendar the team can reach guarantees completeness.
 
 ## Measurements
 
@@ -129,7 +132,9 @@ All with Alex on 2026-12-17 unless noted.
 | 2026-12-17 | First run, 0.1.0: behaviour cases a, b1, b2, c, fixtures, no tool calls. One Opus 5.5 subagent per case reading only `SKILL.md`, `references/` and market-data; baseline: one Opus 5.5 subagent with no skill | With the skill 18 of 18 assertions pass, baseline 11 of 18 (14 of 14 against 11 of 14 without the four template assertions). The baseline offered a 4/5 long that had to close before the BoE release (b1), and gave 2/5 although the calendar was missing (b2). The b2 fixture was made self-contained after the first run, and b2 was run again. One run each, graded by the author: `evals/runs/2026-12-17/grading.md`. Sol (PR1-07) flagged the unmatched baseline set-up |
 | 2026-12-17 | `validate.ps1` (PowerShell 7.4.6, Linux) on quoted descriptions, 0.1.1 | `"Bad \q escape"`, `"bad \u00g9"`, a bare `"` inside the value and a value ending in `\"` each fail with exit 1 and a line-3 message. `"ok \u00e9 \x41 \" \\ fine"` and the real `SKILL.md` pass. PyYAML agrees on all of these. Windows PowerShell 5.1 was not run here; Sol found the gap there (PR1-08) |
 | 2026-12-17 | `deploy.ps1 -AllowDirty` (PowerShell 7.4.6, Linux), 0.1.1, with a plain folder at the Claude link path | Stopped with "... is a plain folder or file, not a junction to .... Fix it by hand; nothing was built or copied.", exit 1. The ZIP folder and both copy targets stayed empty (PR1-09) |
+| 2026-12-17 | `validate.ps1` (PowerShell 7.4.6, Linux) on single-quoted descriptions, 0.1.2 (PR1-10) | `'open quote`, `'it's bad'` and a lone `'` each fail with exit 1 and a line-3 message. `'it''s fine'` passes. PyYAML agrees on all four. Not run on Windows PowerShell 5.1 |
 | 2026-12-17 | Second run, 0.1.1: cases a (now 15/10 pips, 1.45 net), b1 (holding window given), b2, b3 (USD coverage unproven, new) and c. One fresh Opus 5.5 subagent per case and arm, same brief and case file for both arms | With the skill 23 of 23 assertions pass, baseline 11 of 23. Without the five template assertions it is 18 of 18 against 11 of 18. The baseline used `update_time` as the quote time, took coverage from the request range, and gave a number in b2, b3 and c. Graded by the author: `evals/runs/2026-12-17-r2/grading.md` |
+| 2026-12-17 | Third run, 0.1.2: cases a, a2 (worse fill, new), b1 (TAKE-eligible long capped only by the BoE), b2, b3 (USD `status: error`) and c. Twelve fresh Opus 5.5 subagents, one per case and arm | With the skill 30 of 30, baseline 15 of 30; without the six template assertions, 24 of 24 against 15 of 24. The baseline found the worse fill in a2 on its own, but gave scores without calendar coverage (b2, b3) and without a verified quote (c). It also suggested a "4" below the floor in a. Graded by the author: `evals/runs/2026-12-17-r3/grading.md` |
 
 ## Open items
 

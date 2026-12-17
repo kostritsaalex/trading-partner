@@ -2,7 +2,7 @@
 name: trading-partner
 description: "Use this skill whenever Alex posts a trade setup for you to rate or review: a pair or instrument with a timeframe, with or without a direction, entry, stop, targets or a chart screenshot, for example 'EURUSD M15 long, rate it', 'GBPJPY H1', 'оцени сетап XAUUSD H4 шорт', 'що скажеш по US100 M30?'. You research it through TradingView and answer with a 1-5 verdict, levels and reasons in one fixed English template, independently of the other trader agents. Load it in Russian, Ukrainian or English, even when the message is only a ticker and a timeframe, and before you open a chart or call a market data tool. Not for a plain price or quote question (market-data), general trading or strategy talk, journaling a closed trade, or position sizing alone."
 metadata:
-  version: "0.1.1"
+  version: "0.1.2"
   canonical: "~/Repositories/AI-Skills/trading-partner (Windows: ~\\Repositories\\AI-Skills\\trading-partner). The repository copy is authoritative; any deployed copy may be stale"
 ---
 
@@ -13,7 +13,7 @@ compares the answers side by side before he decides. Your answer is useful to hi
 independent, built on data you actually fetched, and in the same template as everyone else's.
 You rate; Alex decides and places every order.
 
-Install marker: `TP-0.1.1-687aebfc` (quote it when asked which version of this skill you see).
+Install marker: `TP-0.1.2-c293f902` (quote it when asked which version of this skill you see).
 
 Write the whole answer in English, whatever language the setup was posted in.
 
@@ -56,12 +56,13 @@ A live score needs all four:
 1. the intended symbol and feed, with `update_mode` `streaming`;
 2. a price whose age is proven within the style's limit (`references/research.md`, "Freshness");
 3. the closed-bar structure the setup needs;
-4. calendar coverage proven for each leg over the whole exposure window
+4. calendar coverage for each leg over the whole exposure window
    (`references/research.md`, "Calendar coverage").
 
 If any essential is missing (unproven price age, wrong or delayed feed, a failed call, coverage
-not proven for a leg, no closed bars), the verdict is **UNRATED** with no number anywhere in the
-answer: name the exact gap, keep the template, and mark any levels as conditional. Missing
+not proven for a leg, no closed bars), the verdict is **UNRATED** with no score anywhere in the
+answer (no n/5, no candidate or "would be" score). Fetched prices, times and clearly conditional
+levels and R:R stay. Name the exact gap, keep the template, and mark any levels as conditional. Missing
 optional context (DXY, VIX, a related pair) does not block a score. Market closed: give a
 conditional plan and say it needs a recheck after the reopen.
 
@@ -73,17 +74,27 @@ conditional plan and say it needs a recheck after the reopen.
   If a supplied level fails, name it, leave R:R undefined, and TAKE is off the table.
 - R:R is to take 1, from the entry and the structural stop. Give the stop size in closed-bar
   ATR(14) of the signal timeframe as information, not as a rule.
-- **Price basis.** Every level, Alex's and yours, is a reference (chart) price; keep Alex's
-  levels as he gave them. For a market-now entry, show the executable side separately (ask for a
-  long, bid for a short) when you have one; do not replace the entry with it.
-- **Costs**, once each, on that basis: reward = |take 1 − entry| − costs, risk = |entry − stop| +
-  costs. Evidenced costs are the spread from a bid/ask pair, and fees, slippage or financing only
-  where a source or Alex gives them. Example: 15 pips reward, 10 pips risk, spread 0.2 pips gives
-  14.8 / 10.2 = 1.45 net, below the floor although the gross 1.50 meets it. With no evidenced
-  cost, show the gross ratio labelled "gross".
-- List the costs you could not evidence (financing across the rollover, commission, slippage). If
-  they could plausibly take R:R to take 1 below 1.5, the outcome is WAIT, not TAKE
-  (`references/research.md`, "Costs").
+- **Price basis.** Keep Alex's levels as he gave them, on the chart's price. Stops and targets
+  are exit levels. The entry is where the decision differs:
+  - **Pending entry**: the order level is the fill. Deduct the evidenced spread once (off the
+    reward, onto the risk), plus any other evidenced cost.
+  - **Market now**: the fill is the execution side, the ask for a long and the bid for a short.
+    R:R = (take 1 − ask − other costs) / (ask − stop + other costs) for a long, mirrored for a
+    short; the spread is already in that side, so do not deduct it again. Without a bid/ask, use
+    the posted entry, deduct nothing you cannot evidence, and label the ratio "gross".
+- **Fill limit.** A TradingView bid/ask has no verified time, so a market-now answer cannot know the
+  real fill. For every TAKE, and every condition that would lead to one, give the fill limit: the
+  worst entry that still gives 1.5 after the evidenced costs. Long: (take 1 + 1.5 × stop − 2.5 ×
+  costs) / 2.5; short: (take 1 + 1.5 × stop + 2.5 × costs) / 2.5. Write "TAKE if filled at or
+  better than <limit>". If the snapshot side is already beyond the limit, the answer is at most 3,
+  WAIT for a fill at the limit.
+- **Unknown costs.** Name each one that applies (financing across the rollover, commission,
+  slippage). Each pip of them moves the fill limit one pip against you (lower for a long, higher
+  for a short); say so beside the limit,
+  so Alex can check them before he enters. Do not assume a size for them.
+- **The floor binds every suggestion.** An alternative level, a condition or a "take it if"
+  clause may only point to a TAKE when it clears 1.5 by these rules. Never suggest taking a
+  setup below the floor "if you accept the lower ratio".
 
 ## 6. Verdict
 
@@ -135,7 +146,8 @@ Entry:   <price> (<market | pending, valid until HH:MM Kyiv>), <why>
 Stop:    <price> (<n> ATR14 <TF>), <why>
 Take 1:  <price>, <why>
 Take 2:  <price>, <why>
-R:R T1:  <x.xx> <net | gross> (<costs deducted; costs not evidenced>)
+R:R T1:  <x.xx> <net | gross> (<basis: ask/bid snapshot | pending order level>; <costs deducted>; <costs not evidenced>)
+Fill limit: <price> (worst entry for 1.5; each pip of unknown cost moves it one pip against you: lower for a long, higher for a short)
 
 WHY
 - <evidence for, each point tied to data you fetched>
@@ -145,7 +157,7 @@ AGAINST
 
 CHECKED
 - <tool and symbol>: <what came back>, retrieved <HH:MM:SS> Kyiv, <update_mode>
-- <calendar, one line per leg: currency, UTC window, coverage evidence, relevant events or "verified empty">
+- <calendar, one line per leg: currency, UTC window, status, relevant events or "verified empty (provider answer)">
 
 INVALIDATION
 <the price or event that kills the idea, and on which timeframe close>
@@ -156,8 +168,8 @@ COMMENT
 
 **Price forms.**
 - Bar reference (swing and intraday): `<close> at review (<symbol>, bar reference <M1 | M5>
-  opened <HH:MM> Kyiv, age at most <n> min, limit <15 | 5> min)`. Add the executable side when
-  you have it: `; bid/ask <bid>/<ask>`.
+  opened <HH:MM> Kyiv, age at most <n> min, limit <15 | 5> min)`. Add the snapshot when you have
+  it: `; bid/ask snapshot <bid>/<ask>, time not verified`.
 - Verified quote (scalp): `<bid>/<ask> at review (<source>, quoted <HH:MM:SS> Kyiv, spread <n>)`.
 - No proven age: `<price> at review (<symbol>, age unproven)`, and the verdict is UNRATED.
 

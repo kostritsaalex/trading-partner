@@ -21,24 +21,23 @@ input with no decision behind it.
 
 ## Calendar coverage
 
-The calendar answers `{"result": [...], "status": "ok"}` and says nothing about how far its data
-reaches for a country. An empty `result` alone therefore proves nothing. Prove coverage per leg:
+The calendar answers `{"result": [...], "status": "ok"}`. Nothing in the answer, and nothing in the
+gateway's documentation, guarantees that it lists every event in the window: no source the team
+can reach gives that guarantee. DRAFT, waiting for Alex's decision (TP-US0735, PR1-02): a
+successful answer per leg over the whole window counts as coverage, and the residual risk is
+accepted as policy.
 
-1. One call per leg: `countries` and `currencies` of that leg only, `date_from` the start of the
-   exposure window, `date_to` the end of the window plus 7 days (UTC, RFC3339), and
-   `min_importance=-1` so that minor events count as evidence too. The calendar reaches about 31
-   days forward; a window past that is a gap.
-2. The leg is **covered** when the call returned `status` `ok` and at least one event of that leg
-   is dated after the end of the exposure window. That later event shows the leg's data reaches
-   past the window. This is a working rule, measured once (GB/GBP, 2026-12-17: minor events
-   came back for the following week while high-importance ones did not); it is not a documented
-   contract.
-3. Relevant events are the leg's events inside the window with `importance` 0 or 1. None, on a
-   covered leg: write "verified empty" for that leg in CHECKED, with the later event that proves
-   coverage.
-4. A failed call, a `status` other than `ok`, or no event after the window end for a leg: coverage
-   for that leg is **not proven**, and the verdict is UNRATED (`SKILL.md`, section 4). Name the leg
-   and what came back.
+1. One call per leg: `countries` and `currencies` of that leg only, `date_from` and `date_to` the
+   exposure window in UTC (RFC3339), `min_importance=0`. The calendar reaches about 31 days
+   forward; a window past that is a gap.
+2. The leg is **covered** when its call returned `status` `ok` for exactly that window. Its events
+   inside the window with `importance` 0 or 1 are the relevant ones. None: write "verified empty
+   (provider answer)" for that leg in CHECKED.
+3. A failed call, a `status` other than `ok`, a missing leg, or a window shorter than the exposure
+   window: coverage for that leg is **not proven**, and the verdict is UNRATED (`SKILL.md`,
+   section 4). Name the leg and what came back.
+4. A calendar can omit an event. Keep one line in AGAINST whenever a leg is verified empty:
+   "Calendar completeness is not guaranteed; an unlisted release is possible."
 
 Include a linked decision or press conference (a rate decision and its press conference) as one
 event sequence. A tentative time counts as inside the window if it could be.
@@ -70,8 +69,9 @@ timestamps is not verified (README, Measurements), so it does not prove the age 
 - Spread comes only from `bid` and `ask` of one `tv-get-symbol-data` answer, or from figures Alex
   supplies. An OHLC close cannot show a spread. Its time is not verified (see `update_time`), so
   label it "spread from the bid/ask snapshot".
-- Deduct each evidenced cost once, on the reference-price basis of `SKILL.md`, section 5.
+- Deduct each evidenced cost once, on the basis in `SKILL.md`, section 5: the bid/ask side for a
+  market-now entry (the spread is already in it), the order level for a pending one.
 - Financing matters only when the holding window crosses the daily rollover; commission and slippage only where a source or Alex gives them.
-- Unknown costs: name them. If they could plausibly take R:R to take 1 below 1.5, the outcome is
-  WAIT until they are checked. A working rule, not calibrated: budget one more spread for each
-  unknown cost that applies; if the ratio after that budget is below 1.5, WAIT.
+- Unknown costs: name them beside the fill limit (`SKILL.md`, section 5). Each pip of them moves
+  the limit one pip against Alex. Do not assume a size; where Alex has given his account's
+  commission or swap, use it as evidenced.

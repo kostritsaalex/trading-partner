@@ -111,6 +111,13 @@ function Get-SkillProblems([string]$File, [string]$Folder) {
         } elseif ($value -match '^"') {
           $quoted = Get-QuotedProblem $value.Substring(1, $value.Length - 2)
           if ($quoted) { $problems += "line $($i + 1) ($key): $quoted" }
+        } elseif ($value -match "^'") {
+          # YAML 1.2.2, 7.3.1: a single-quoted scalar ends with ' and escapes ' only as '' (PR1-10).
+          if (-not ($value.Length -ge 2 -and $value.EndsWith("'"))) {
+            $problems += "line $($i + 1) ($key): the single-quoted value does not end on this line with a closing quote"
+          } elseif ($value.Substring(1, $value.Length - 2).Replace("''", "") -match "'") {
+            $problems += "line $($i + 1) ($key): a single quote inside a single-quoted value must be doubled ('')"
+          }
         }
         continue
       }

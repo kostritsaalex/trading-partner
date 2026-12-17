@@ -64,21 +64,22 @@ answer carries only fetched data.
 ```
 SETUP REVIEW · EURUSD · M15 · LONG
 Time:     2026-12-17 11:12 Kyiv
-Price:    1.08531 at review (OANDA:EURUSD, bar reference M1 opened 11:11 Kyiv, age at most 1 min, limit 15 min; bid/ask 1.08530/1.08532)
+Price:    1.08531 at review (OANDA:EURUSD, bar reference M1 opened 11:11 Kyiv, age at most 1 min, limit 15 min; bid/ask snapshot 1.08530/1.08532, time not verified)
 Style:    swing
 Mode:     Review
 Reviewer: Opus
 
 VERDICT: 3/5 · RISKY
-Take it? WAIT: US CPI at 15:30 Kyiv tomorrow is inside the holding window; flat by 15:00 or re-rate after the release
+Take it? WAIT: US CPI at 15:30 Kyiv tomorrow is inside the holding window; re-rate after the release, or with a plan that is flat by 15:00 Kyiv and filled at or better than 1.08538
 Confidence: medium
 
 LEVELS
-Entry:   1.08530 (market), Alex's entry, retest of yesterday's high; executable now at the ask 1.08532
+Entry:   1.08530 (market), Alex's entry, retest of yesterday's high; snapshot ask 1.08532
 Stop:    1.08390 (1.1 ATR14 M15), below the 08:00 swing low that the retest must hold
 Take 1:  1.08760, last confirmed H4 swing high
 Take 2:  1.08950, prior week high
-R:R T1:  1.60 net (reference prices; spread 0.2 pips deducted once: 22.8 / 14.2; financing over the rollover not evidenced)
+R:R T1:  1.61 net (basis: ask snapshot 1.08532, spread inside it: 22.8 / 14.2; financing over the rollover not evidenced)
+Fill limit: 1.08538 (worst entry for 1.5; each pip of financing moves it one pip lower)
 
 WHY
 - D1 up: higher swing highs and lows since 2026-12-09; H4 up, last confirmed swing low 1.08240.
@@ -87,13 +88,13 @@ WHY
 AGAINST
 - US CPI inside the holding window caps the score at 3.
 - Take 1 sits under the H4 swing high, where the last two rallies stalled.
-- Financing is not evidenced; one more spread for it would give 22.6 / 14.4 = 1.57, still above 1.5.
+- Financing over the rollover is not evidenced; it has only 0.6 pips of room before the fill limit, so check it before entering.
 
 CHECKED
-- tv-get-symbol-data OANDA:EURUSD: close 1.08531, bid/ask 1.08530/1.08532, update_time 11:11:58 Kyiv (field not verified), retrieved 11:12:03 Kyiv, streaming
+- tv-get-symbol-data OANDA:EURUSD: close 1.08531, bid/ask snapshot 1.08530/1.08532, update_time 11:11:58 Kyiv (field not verified), retrieved 11:12:03 Kyiv, streaming
 - tv-get-ohlcv OANDA:EURUSD M1: latest bar opened 11:11 Kyiv, close 1.08531; M15, H4, D1: 150 bars each, last closed M15 bar opened 10:45 Kyiv
-- tv-get-economic-calendar EU/EUR, 2026-12-17 09:12 to 2026-12-26 09:12 UTC, all importance: covered (event on 2026-12-21 after the window end); window 2026-12-17 09:12 to 2026-12-19 09:12 UTC verified empty
-- tv-get-economic-calendar US/USD, same window: covered (events after the window end); US CPI 2026-12-18 13:30 UTC, high
+- tv-get-economic-calendar EU/EUR, 2026-12-17 09:12 to 2026-12-19 09:12 UTC, medium and high: status ok, verified empty (provider answer)
+- tv-get-economic-calendar US/USD, same window: status ok; US CPI 2026-12-18 13:30 UTC, high
 
 INVALIDATION
 An M15 close below 1.08390.
