@@ -20,7 +20,8 @@ Start from what the setup is, then apply caps.
 
 Apply every cap that fits; the lowest one wins.
 
-- **R:R to take 1 below 1.5** (net when costs are evidenced, else gross and labelled gross): at
+- **R:R to take 1 below 1.5** (net when every applicable cost is evidenced and inside it, else
+  `gross of <the named costs>`): at
   most 3. An applicable unknown cost makes the fill limit provisional and caps a setup otherwise
   eligible for TAKE at WAIT until it is checked; an invalidated setup keeps AVOID or STRONG AVOID
   (`SKILL.md`, section 5).
@@ -48,7 +49,7 @@ Apply every cap that fits; the lowest one wins.
 
 ## Events
 
-- Check every relevant high-impact release from the earliest possible fill to the last intended
+- Check every relevant high-impact release (calendar `importance` 1) from the earliest possible fill to the last intended
   exit, with its linked decision or press conference.
 - A release inside that window: at most 3 (WAIT), unless the plan names a deadline before the
   release, and before a linked press conference, by which the position is flat and any pending
@@ -72,7 +73,7 @@ Mode:     Review
 Reviewer: Opus
 
 VERDICT: 3/5 · RISKY
-Take it? WAIT: US CPI at 15:30 Kyiv tomorrow is inside the holding window, and financing over tonight's rollover is unknown. Re-rate after the release, or re-rate a plan that is flat by 15:00 Kyiv on that shorter window once financing is checked; then TAKE only for a fill above 1.08390 and at or below 1.08538 minus the financing in pips, on the ask
+Take it? WAIT: US CPI at 15:30 Kyiv tomorrow is inside the holding window, and financing over tonight's rollover is unknown. Re-rate after the release, or re-rate a plan that is flat by 15:00 Kyiv on that shorter window once financing is checked; then TAKE only for a fill above 1.08390 and at or below 1.08538 minus the financing (0.0001 per pip), on the ask
 Confidence: medium
 
 LEVELS
@@ -80,8 +81,8 @@ Entry:   1.08530 (market), Alex's entry, retest of yesterday's high; snapshot as
 Stop:    1.08390 (1.1 ATR14 M15), below the 08:00 swing low that the retest must hold
 Take 1:  1.08760, last confirmed H4 swing high
 Take 2:  1.08950, prior week high
-R:R T1:  1.61 net (basis: ask snapshot 1.08532, spread inside it: 22.8 / 14.2; financing over the rollover not evidenced)
-Fill limit: 1.08538 on the ask, provisional ceiling before financing. Valid asks after financing is checked: above 1.08390 and at or below 1.08538 minus the financing in pips, rounded down to the price tick
+R:R T1:  1.61 gross of financing (basis: ask snapshot 1.08532, spread inside it: 22.8 / 14.2; financing over the rollover not evidenced)
+Fill limit: 1.08538 on the ask, provisional ceiling before financing. Valid asks after financing is checked: above 1.08390 and at or below 1.08538 minus the financing (0.0001 per pip), rounded down to the price tick
 
 WHY
 - D1 up: higher swing highs and lows since 2026-12-09; H4 up, last confirmed swing low 1.08240.
@@ -96,7 +97,7 @@ AGAINST
 CHECKED
 - tv-get-symbol-data OANDA:EURUSD: close 1.08531, bid/ask snapshot 1.08530/1.08532, update_time 11:11:58 Kyiv (field not verified), retrieved 11:12:03 Kyiv, streaming
 - tv-get-ohlcv OANDA:EURUSD M1: latest bar opened 11:11 Kyiv, close 1.08531; M15, H4, D1: 150 bars each, last closed M15 bar opened 10:45 Kyiv
-- tv-get-economic-calendar EU/EUR, 2026-12-17 09:12 to 2026-12-18 22:00 UTC (the exposure window, to Friday's close), all importance: status ok, verified empty (provider answer)
+- tv-get-economic-calendar EU/EUR, 2026-12-17 09:12 to 2026-12-18 22:00 UTC (the exposure window, to Friday's close), min_importance=0 (medium and high): status ok, verified empty (provider answer)
 - tv-get-economic-calendar US/USD, same window: status ok; US CPI 2026-12-18 13:30 UTC, high
 
 INVALIDATION

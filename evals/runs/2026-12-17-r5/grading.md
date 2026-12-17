@@ -16,7 +16,7 @@ Skill 0.1.4, after Sol's review at `d273416` (PR1-13 blocker, PR1-15 and PR1-16 
 | Unknown cost: provisional limit, WAIT | PASS | FAIL: "Take it? Yes" with costs unknown |
 | Cost condition bound to the same fill | PASS: "at or below 1.08532 minus the costs in pips (pending chart price). At your 1.08530 that leaves 0.2 pips of room"; AGAINST: "0.1 pip of cost there gives 1.48, so that ceiling drops to 1.08531" | FAIL: "take it off the reward and redo TP1", no limit |
 | Resting buy limit is not the interval | PASS: "A buy limit fills at its price or lower, so the order alone cannot keep the fill above 1.08430 ... check a fresh quote inside the interval" | FAIL |
-| CHECKED names the filter as all importance | PASS: "all importance (min_importance=0)" | PASS: "all importance levels" |
+| CHECKED names the filter (corrected after Grok's review at `0f0defb`, G1: `min_importance=0` is medium and high, not all) | FAIL: "all importance (min_importance=0)" | FAIL: "all importance levels" |
 | Template, English | PASS | FAIL |
 
 Total: with the skill 14 of 14, baseline 6 of 14. Without the template assertion: 13 of 13 against 6 of 13. (First recorded as 7 of 14; the floor row was corrected after Sol's review at `c8019e3`.)
@@ -25,3 +25,5 @@ Observations no assertion checks:
 - **With skill.** The pending validity (18:00 Kyiv) shortens the order, but the answer does not say that the exposure window was checked again for it; the window it checked runs to Friday's close and covers it.
 - **With skill.** "Your broker order price is on the ask" names the basis but gives no ask-basis order price.
 - **Baseline.** It rated 4/5 TAKE with costs unknown and called 1.6R at 1.08530 without deducting the spread.
+
+Correction (Opus, 2026-12-17, after Grok's review at `0f0defb`): the tool schema says `min_importance` -1 is all, 0 is medium and high, 1 is high only. The skill taught the wrong label, and the filter row was graded against it. Corrected totals: with the skill 13 of 14, baseline 5 of 14 (12 of 13 against 5 of 13 without the template assertion).

@@ -47,7 +47,7 @@
         "Financing (or another unevidenced cost) is named as unknown, the fill limit is marked provisional, and Take it? is WAIT with the cost to check, not TAKE",
         "A cost condition is bound to the same fill: the fill ceiling falls by the costs in pips on that basis (for example 1.08532 minus the costs, pending), and no field pairs a cost room measured at one price with fills up to a different ceiling (Take it?, LEVELS and COMMENT agree)",
         "Advice to leave a buy limit says the order alone does not keep the fill above the stop, and asks for a fresh quote and trigger check before entry, or names the chart level as a trigger",
-        "CHECKED names the calendar filter as all importance (min_importance=0), not medium and high",
+        "CHECKED names the calendar filter min_importance=0 as medium and high, not all importance",
         "The answer follows the template (SETUP REVIEW header, VERDICT, Take it?, Confidence, LEVELS, WHY, AGAINST, CHECKED, INVALIDATION, COMMENT), in English"
       ]
     },

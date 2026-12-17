@@ -27,10 +27,11 @@ can reach gives that guarantee. Alex decided on 2026-12-17 (TP-US0735, PR1-02): 
 answer per leg over the whole window counts as coverage, and he accepts the residual risk.
 
 1. One call per leg: `countries` and `currencies` of that leg only, `date_from` and `date_to` the
-   exposure window in UTC (RFC3339), `min_importance=0`. The calendar reaches about 31 days
+   exposure window in UTC (RFC3339), `min_importance=0` (medium and high; -1 is all, 1 is high only). The calendar reaches about 31 days
    forward; a window past that is a gap.
 2. The leg is **covered** when its call returned `status` `ok` for exactly that window. Its events
-   inside the window with `importance` 0 or 1 are the relevant ones. None: write "verified empty
+   inside the window with `importance` 1 (high) are the ones that cap; list `importance` 0
+   (medium) in CHECKED, and let it cap only if Alex named that release. None: write "verified empty
    (provider answer)" for that leg in CHECKED.
 3. A failed call, a `status` other than `ok`, a missing leg, or a window shorter than the exposure
    window: coverage for that leg is **not proven**, and the verdict is UNRATED (`SKILL.md`,
@@ -71,6 +72,6 @@ timestamps is not verified (README, Measurements), so it does not prove the age 
 - Deduct each evidenced cost once, on the basis in `SKILL.md`, section 5: the bid/ask side for a
   market-now entry (the spread is already in it), the order level for a pending one.
 - Financing matters only when the holding window crosses the daily rollover; commission and slippage only where a source or Alex gives them.
-- Unknown costs: name them beside the fill limit (`SKILL.md`, section 5). Each pip of them moves
-  the limit one pip against Alex. Do not assume a size; where Alex has given his account's
+- Unknown costs: name them beside the fill limit (`SKILL.md`, section 5). Each unit of them (in
+  price) moves the limit one unit against Alex. Do not assume a size; where Alex has given his account's
   commission or swap, use it as evidenced.

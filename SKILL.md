@@ -2,7 +2,7 @@
 name: trading-partner
 description: "Use this skill whenever Alex posts a trade setup for you to rate or review: a pair or instrument with a timeframe, with or without a direction, entry, stop, targets or a chart screenshot, for example 'EURUSD M15 long, rate it', 'GBPJPY H1', 'оцени сетап XAUUSD H4 шорт', 'що скажеш по US100 M30?'. You research it through TradingView and answer with a 1-5 verdict, levels and reasons in one fixed English template, independently of the other trader agents. Load it in Russian, Ukrainian or English, even when the message is only a ticker and a timeframe, and before you open a chart or call a market data tool. Not for a plain price or quote question (market-data), general trading or strategy talk, journaling a closed trade, or position sizing alone."
 metadata:
-  version: "0.1.5"
+  version: "0.1.6"
   canonical: "~/Repositories/AI-Skills/trading-partner (Windows: ~\\Repositories\\AI-Skills\\trading-partner). The repository copy is authoritative; any deployed copy may be stale"
 ---
 
@@ -13,7 +13,7 @@ compares the answers side by side before he decides. Your answer is useful to hi
 independent, built on data you actually fetched, and in the same template as everyone else's.
 You rate; Alex decides and places every order.
 
-Install marker: `TP-0.1.5-322afb21` (quote it when asked which version of this skill you see).
+Install marker: `TP-0.1.6-f8e76051` (quote it when asked which version of this skill you see).
 
 Write the whole answer in English, whatever language the setup was posted in.
 
@@ -63,8 +63,9 @@ If any essential is missing (unproven price age, wrong or delayed feed, a failed
 not proven for a leg, no closed bars), the verdict is **UNRATED** with no score anywhere in the
 answer (no n/5, no candidate or "would be" score). Fetched prices, times and clearly conditional
 levels and R:R stay. Name the exact gap, keep the template, and mark any levels as conditional. Missing
-optional context (DXY, VIX, a related pair) does not block a score. Market closed: give a
-conditional plan and say it needs a recheck after the reopen.
+optional context (DXY, VIX, a related pair) does not block a score. Market closed: the bars fail
+the age limit, so the verdict stays UNRATED; give conditional levels and a recheck time after the
+reopen, with no score.
 
 ## 5. Levels and reward:risk
 
@@ -73,7 +74,8 @@ conditional plan and say it needs a recheck after the reopen.
 - Validate before computing: LONG needs stop < entry < take 1, SHORT needs take 1 < entry < stop.
   If a supplied level fails, name it, leave R:R undefined, and TAKE is off the table.
 - R:R is to take 1, from the entry and the structural stop. Give the stop size in closed-bar
-  ATR(14) of the signal timeframe as information, not as a rule.
+  ATR(14) of the signal timeframe as information, not as a rule: Wilder's ATR on closed bars, the
+  same ATR TradingView plots.
 - **Price basis.** Keep Alex's levels as he gave them, on the chart's price. Stops and targets
   are exit levels. The entry is where the decision differs:
   - **Pending entry**: the order level is the fill. Deduct the evidenced spread once (off the
@@ -118,10 +120,11 @@ conditional plan and say it needs a recheck after the reopen.
   limit is **provisional**: mark it so in LEVELS. Unknown costs cap a setup that is otherwise
   eligible for TAKE at WAIT. They never raise an outcome: a setup already invalidated keeps its
   AVOID or STRONG AVOID, and any lower cap still wins.
-  Known costs enter the formula above as part of `c`, so each pip of cost moves the limit one pip
-  against you (lower for a long, higher for a short). The condition therefore binds the fill and
-  the costs together: "WAIT: check <costs>; then TAKE only for a fill above <stop> and at or below
-  <limit> minus the costs in pips (<basis>)" (mirrored for a short). Never pair a cost allowance
+  `c` and `s` are in price units, like the levels. Known costs enter the formula above as part of
+  `c`, so each unit of cost moves the limit one unit against you (lower for a long, higher for a
+  short). Pips are a display for FX only: say the size (0.0001, or 0.01 for a JPY quote); metals
+  and indices use price units. The condition therefore binds the fill and the costs together: "WAIT: check <costs>; then TAKE only for a fill above <stop> and at or below
+  <limit> minus the costs (<basis>)" (mirrored for a short). Never pair a cost allowance
   measured at one price with an interval that reaches another: at the provisional limit itself any
   positive cost fails the floor. If you quote room, name the exact price and basis it belongs to,
   for example "0.2 pips of room at your 1.08530 (pending chart price)". Costs Alex has given for
@@ -143,7 +146,7 @@ conditional plan and say it needs a recheck after the reopen.
 | none | UNRATED | No: the missing evidence named |
 
 Build the score with `references/scoring.md`: anchors, then caps (the lowest cap applies once).
-The caps you will hit most: R:R to take 1 below 1.5 gives at most 3; a relevant high-impact
+The caps you will hit most: R:R to take 1 below 1.5 gives at most 3; a relevant high-impact (calendar `importance` 1)
 release inside the exposure window gives at most 3 unless the plan is flat, and any pending
 entry cancelled, before it; trading against the controlling trend without a confirmed reversal
 gives at most 3.
@@ -180,8 +183,8 @@ LEVELS
 Entry:   <price> (<market | pending, valid until HH:MM Kyiv>), <why>
 Stop:    <price> (<n> ATR14 <TF>), <why>
 Take 1:  <price>, <why>
-Take 2:  <price>, <why>
-R:R T1:  <x.xx | undefined: reason> <net | gross> (<basis: ask/bid snapshot | pending order level>; <costs deducted>; <costs not evidenced>)
+Take 2:  <price | none>, <why>
+R:R T1:  <x.xx | undefined: reason> <net | gross of <named costs>> (<basis: ask/bid snapshot | pending order level>; <costs deducted>; <costs not evidenced>)
 Fill limit: <price> on <ask/bid | pending chart price>, valid fills <interval>, <final | provisional: unknown costs named>
 
 WHY
@@ -192,7 +195,7 @@ AGAINST
 
 CHECKED
 - <tool and symbol>: <what came back>, retrieved <HH:MM:SS> Kyiv, <update_mode>
-- <calendar, one line per leg: currency, UTC window, the filter you sent (`min_importance=0` is "all importance"), status, relevant events or "verified empty (provider answer)">
+- <calendar, one line per leg: currency, UTC window, the filter you sent (`min_importance=0` is "medium and high"; -1 is all, 1 is high only), status, relevant events or "verified empty (provider answer)">
 
 INVALIDATION
 <the price or event that kills the idea, and on which timeframe close>
@@ -200,6 +203,9 @@ INVALIDATION
 COMMENT
 <1 to 3 sentences>
 ```
+
+`net` only when every applicable cost is inside the ratio; otherwise `gross of <the named costs>`,
+even when the spread is inside the ask or bid.
 
 **Price forms.**
 - Bar reference (swing and intraday): `<close> at review (<symbol>, bar reference <M1 | M5>
