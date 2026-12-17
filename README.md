@@ -156,6 +156,9 @@ All with Alex on 2026-12-17 unless noted.
    - r6 a2 resting-entry row regraded FAIL: 22 of 24 (PR1-23).
    - `validate.ps1` resolves its default path in the body; README and help pass `-Path .\SKILL.md` (PR1-24). Not yet rerun on Windows PowerShell 5.1.
    - Example H4 names one swing high and one swing low and stays unclear; Take 1 and AGAINST share 1.08760; D1 swing dates are weekdays (PR1-20).
+18. **From Grok's review at `9a6625c` (0.1.11):** G12 and G13 were already closed by 0.1.10 (PR1-20, PR1-18).
+   - The standing calendar-completeness line is normal risk in the 5 anchor (G11).
+   - research.md uses `gross of <the named costs>` (N7).
 
 ## Measurements
 

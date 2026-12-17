@@ -76,5 +76,5 @@ timestamps is not verified (README, Measurements), so it does not prove the age 
   market-now entry (the spread is already in it), the order level for a pending one.
 - Deduct financing when the holding window crosses the daily rollover and Alex has given the figure; commission and slippage only where a source or Alex gives them.
 - Costs you cannot see (financing, commission): they do not block a rating; label the ratio
-  `gross of <costs>` (`SKILL.md`, section 5). Where Alex has given his account's commission or
+  `gross of <the named costs>` (`SKILL.md`, section 5). Where Alex has given his account's commission or
   swap, use it as evidenced.

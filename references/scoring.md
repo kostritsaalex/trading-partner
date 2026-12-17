@@ -10,7 +10,7 @@ Start from what the setup is, then apply caps.
 
 | Score | Use it when |
 |---|---|
-| 5 | Eligible; with the controlling trend or after a confirmed reversal; a clean level at entry; R:R to take 1 of 1.5 or more on the basis in `SKILL.md` section 5 (gross of costs you cannot see); no relevant high-impact release risk in the exposure window (see "Events"); nothing material in AGAINST beyond normal risk (a line that only names an unseen financing or commission cost is normal risk) |
+| 5 | Eligible; with the controlling trend or after a confirmed reversal; a clean level at entry; R:R to take 1 of 1.5 or more on the basis in `SKILL.md` section 5 (gross of costs you cannot see); no relevant high-impact release risk in the exposure window (see "Events"); nothing material in AGAINST beyond normal risk (a line that only names an unseen financing or commission cost, and the standing calendar-completeness line, are normal risk) |
 | 4 | Eligible and every cap clear, with minor issues you name in AGAINST |
 | 3 | A cap applies, or the setup needs a condition first; say the condition in "Take it?" |
 | 2 | Poor geometry or structure: R:R far below the floor, entry in the middle of a range, a stop with no structure behind it |
