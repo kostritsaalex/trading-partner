@@ -2,7 +2,7 @@
 name: trading-partner
 description: "Use this skill whenever Alex posts a trade setup for you to rate or review: a pair or instrument with a timeframe, with or without a direction, entry, stop, targets or a chart screenshot, for example 'EURUSD M15 long, rate it', 'GBPJPY H1', 'оцени сетап XAUUSD H4 шорт', 'що скажеш по US100 M30?'. You research it through TradingView and answer with a 1-5 verdict, levels and reasons in one fixed English template, independently of the other trader agents. Load it in Russian, Ukrainian or English, even when the message is only a ticker and a timeframe, and before you open a chart or call a market data tool. Not for a plain price or quote question (market-data), general trading or strategy talk, journaling a closed trade, or position sizing alone."
 metadata:
-  version: "0.1.7"
+  version: "0.1.8"
   canonical: "~/Repositories/AI-Skills/trading-partner (Windows: ~\\Repositories\\AI-Skills\\trading-partner). The repository copy is authoritative; any deployed copy may be stale"
 ---
 
@@ -13,7 +13,7 @@ compares the answers side by side before he decides. Your answer is useful to hi
 independent, built on data you actually fetched, and in the same template as everyone else's.
 You rate; Alex decides and places every order.
 
-Install marker: `TP-0.1.7-a79e97bd` (quote it when asked which version of this skill you see).
+Install marker: `TP-0.1.8-5145f879` (quote it when asked which version of this skill you see).
 
 Write the whole answer in English, whatever language the setup was posted in.
 
@@ -129,7 +129,11 @@ reopen, with no score.
 - **The floor binds every suggestion.** An alternative level, a condition or a "take it if"
   clause may only point to a TAKE when it clears 1.5 by these rules, on its own basis. Never
   suggest taking a setup below the floor "if you accept the lower ratio". Take it?, LEVELS and
-  COMMENT must say the same thing.
+  COMMENT must say the same thing. Wherever you give an entry condition, give all of it: both
+  bounds of the interval and the trigger that must still hold, or point to LEVELS ("enter only
+  when the conditions in LEVELS pass"). Never shorten it to "at or below <limit>". For a pending
+  alternative, the chart level is a trigger, and the fresh quote and the trigger are checked
+  before entry, not after the order rests.
 
 ## 6. Verdict
 

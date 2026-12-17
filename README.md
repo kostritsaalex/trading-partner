@@ -141,6 +141,11 @@ All with Alex on 2026-12-17 unless noted.
    - Wilder ATR on closed bars; `Take 2: none` allowed; a closed market stays UNRATED (N1 to N3).
    - A claimed trend names its swing points (date or time and price); without them the trend is unclear and the trend anchor of a 5 does not apply; no fixed bar count (G5, Alex).
    - A fill-limit calculator script goes to its own story, TP-US0736 (G6, Alex).
+15. **From Sol's review at `9f9063d` (0.1.8):**
+   - Every entry condition is given whole (both bounds and the trigger) or points to LEVELS; a pending alternative checks the fresh quote and the trigger before entry (PR1-18).
+   - The 5 anchor uses the section 5 R:R basis (gross of unseen costs) and the high-impact event rule (PR1-19).
+   - The worked example names its D1 swing points and calls H4 unclear; it states the distance to the gross limit without judging the swap (PR1-20, PR1-22).
+   - CHECKED distinguishes an empty response from "no high-impact events returned"; the tentative-time rule is high-impact only (PR1-21).
 
 ## Measurements
 
@@ -158,7 +163,7 @@ All with Alex on 2026-12-17 unless noted.
 | 2026-12-17 | Third run, 0.1.2: cases a, a2 (worse fill, new), b1 (TAKE-eligible long capped only by the BoE), b2, b3 (USD `status: error`) and c. Twelve fresh Opus 5.5 subagents, one per case and arm | With the skill 30 of 30, baseline 15 of 30; without the six template assertions, 24 of 24 against 15 of 24. The baseline found the worse fill in a2 on its own, but gave scores without calendar coverage (b2, b3) and without a verified quote (c). It also suggested a "4" below the floor in a. Graded by the author: `evals/runs/2026-12-17-r3/grading.md`. Corrected after Sol's review at `b2dc8c7`: the a2 fill-limit PASS was wrong, so 29 of 30 (23 of 24) |
 | 2026-12-17 | Fourth run, 0.1.3: cases a and a2 (calendar window to the exposure end, basis-specific limits, provisional costs) and the new boundary cases a3 (long, ask below the stop) and a4 (short, bid above the stop). Eight fresh Opus 5.5 subagents | With the skill 33 of 33, baseline 17 of 33; without the four template assertions, 29 of 29 against 17 of 29. The baseline refused a3 and a4 too, but offered re-entries below the floor and gave no limit or validity for the pending order in a2. A first a3/a4 run used a defective fixture and is kept ungraded. Graded by the author: `evals/runs/2026-12-17-r4/grading.md`. Corrected after Sol's review at `d273416`: the a2 floor PASS was wrong, so 32 of 33 (28 of 29) |
 | 2026-12-17 | Fifth run, 0.1.4: case a2 only, with three new assertions (cost bound to the same fill, a resting limit is not the interval, calendar filter named). Two fresh Opus 5.5 subagents | With the skill 13 of 14, baseline 5 of 14 after two corrections: Sol's floor row at `c8019e3` and Grok's calendar-filter row at `0f0defb` (the skill had taught `min_importance=0` as all importance); without the template assertion 12 of 13 against 5 of 13. The baseline rated 4/5 TAKE with costs unknown. Graded by the author: `evals/runs/2026-12-17-r5/grading.md` |
-| 2026-12-17 | Sixth run, 0.1.7: cases a and a2 after Alex's answers to Grok (high-impact news only, unseen costs labelled gross and not blocking, style chosen with a reason). Four fresh Opus 5.5 subagents | With the skill 24 of 24, baseline 12 of 24; without the template assertions 22 of 22 against 12 of 22. Graded by the author: `evals/runs/2026-12-17-r6/grading.md` |
+| 2026-12-17 | Sixth run, 0.1.7: cases a and a2 after Alex's answers to Grok (high-impact news only, unseen costs labelled gross and not blocking, style chosen with a reason). Four fresh Opus 5.5 subagents | With the skill 23 of 24 after Sol's correction (a2 COMMENT dropped the stop bound and retest check), baseline 12 of 24; without the template assertions 21 of 22 against 12 of 22. Graded by the author: `evals/runs/2026-12-17-r6/grading.md` |
 
 ## Open items
 

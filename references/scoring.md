@@ -10,7 +10,7 @@ Start from what the setup is, then apply caps.
 
 | Score | Use it when |
 |---|---|
-| 5 | Eligible; with the controlling trend or after a confirmed reversal; a clean level at entry; R:R to take 1 of 1.5 or more after costs; no release in the exposure window; nothing material in AGAINST beyond normal risk |
+| 5 | Eligible; with the controlling trend or after a confirmed reversal; a clean level at entry; R:R to take 1 of 1.5 or more on the basis in `SKILL.md` section 5 (gross of costs you cannot see); no relevant high-impact release risk in the exposure window (see "Events"); nothing material in AGAINST beyond normal risk |
 | 4 | Eligible and every cap clear, with minor issues you name in AGAINST |
 | 3 | A cap applies, or the setup needs a condition first; say the condition in "Take it?" |
 | 2 | Poor geometry or structure: R:R far below the floor, entry in the middle of a range, a stop with no structure behind it |
@@ -57,10 +57,13 @@ Apply every cap that fits; the lowest one wins.
 - A release inside that window: at most 3 (WAIT), unless the plan names a deadline before the
   release, and before a linked press conference, by which the position is flat and any pending
   entry is cancelled. Then rate the shortened window.
-- A tentative release time, or a pending entry that could still fill across the release: WAIT or
+- A tentative high-impact release time, or a pending entry that could still fill across the release: WAIT or
   lower.
 - After a release: a fresh rating with a fresh trigger and rechecked execution conditions, in any
   style. No holding through releases in v1. No fixed blackout minutes.
+- Check: hold a setup constant with R:R clearing 1.5 on the section 5 basis. A medium release
+  (`importance` 0) in the window leaves a 5 possible; the same release at `importance` 1 caps it
+  at 3.
 
 ## Example
 
@@ -88,13 +91,13 @@ R:R T1:  1.61 gross of financing (basis: ask snapshot 1.08532, spread inside it:
 Fill limit: 1.08538 on the ask, valid asks above 1.08390 and at or below 1.08538, gross of financing
 
 WHY
-- D1 up: higher swing highs and lows since 2026-12-09; H4 up, last confirmed swing low 1.08240.
+- D1 up: swing highs 1.0802 (12-05) then 1.0845 (12-11), swing lows 1.0731 (12-08) then 1.0790 (12-12). H4 unclear from what was fetched: only the last confirmed swing low 1.08240 is known.
 - Retest of yesterday's high held on two closed M15 bars.
 
 AGAINST
 - US CPI inside the holding window caps the score at 3.
 - Take 1 sits under the H4 swing high, where the last two rallies stalled.
-- Financing over the rollover is not included. The snapshot ask 1.08532 has 0.6 pips of room to the limit, so a small swap does not change the verdict.
+- Financing over the rollover is excluded; the ratio and limit are gross of it. The snapshot ask 1.08532 is 0.6 pip below the gross limit 1.08538.
 - Calendar completeness is not guaranteed; an unlisted release is possible.
 
 CHECKED

@@ -32,16 +32,17 @@ answer per leg over the whole window counts as coverage, and he accepts the resi
 2. The leg is **covered** when its call returned `status` `ok` for exactly that window. Its events
    inside the window with `importance` 1 (high) are the ones that cap; `importance` 0 (medium)
    does not cap and need not be listed, unless Alex named that release (Alex, 2026-12-17: only
-   high-impact news matters). None: write "verified empty
-   (provider answer)" for that leg in CHECKED.
+   high-impact news matters). An empty response: write "verified empty (provider answer)" for
+   that leg in CHECKED. Only medium rows: write "status ok, no high-impact events returned".
 3. A failed call, a `status` other than `ok`, a missing leg, or a window shorter than the exposure
    window: coverage for that leg is **not proven**, and the verdict is UNRATED (`SKILL.md`,
    section 4). Name the leg and what came back.
-4. A calendar can omit an event. Keep one line in AGAINST whenever a leg is verified empty:
+4. A calendar can omit an event. Keep one line in AGAINST whenever a leg has no high-impact event:
    "Calendar completeness is not guaranteed; an unlisted release is possible."
 
 Include a linked decision or press conference (a rate decision and its press conference) as one
-event sequence. A tentative time counts as inside the window if it could be.
+event sequence. A tentative time of a high-impact release counts as inside the window if it
+could be.
 
 ## Freshness
 
