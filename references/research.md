@@ -23,9 +23,8 @@ input with no decision behind it.
 
 The calendar answers `{"result": [...], "status": "ok"}`. Nothing in the answer, and nothing in the
 gateway's documentation, guarantees that it lists every event in the window: no source the team
-can reach gives that guarantee. DRAFT, waiting for Alex's decision (TP-US0735, PR1-02): a
-successful answer per leg over the whole window counts as coverage, and the residual risk is
-accepted as policy.
+can reach gives that guarantee. Alex decided on 2026-12-17 (TP-US0735, PR1-02): a successful
+answer per leg over the whole window counts as coverage, and he accepts the residual risk.
 
 1. One call per leg: `countries` and `currencies` of that leg only, `date_from` and `date_to` the
    exposure window in UTC (RFC3339), `min_importance=0`. The calendar reaches about 31 days

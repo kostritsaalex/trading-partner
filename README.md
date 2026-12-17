@@ -119,7 +119,7 @@ All with Alex on 2026-12-17 unless noted.
    - A market-now R:R is taken from the execution side (the ask for a long, the bid for a short), with the spread already inside it. A pending entry uses the order level, and the spread is deducted once.
    - Every TAKE, and every condition that leads to one, names a fill limit: the worst entry that still gives 1.5. Unknown costs move that limit; the skill assumes no size for them.
    - The 1.5 floor also binds alternatives and conditions.
-   - Calendar coverage: drafted as "a successful per-leg answer over the whole window counts, with the residual risk accepted as policy". This is waiting for Alex's decision (PR1-02); no calendar the team can reach guarantees completeness.
+   - Calendar coverage: a successful per-leg answer over the whole window counts, and the residual risk is accepted (Alex chose this on 2026-12-17 at 11:40 Kyiv, PR1-02). No calendar the team can reach guarantees completeness, so every verified-empty leg keeps a line in AGAINST.
 
 ## Measurements
 
