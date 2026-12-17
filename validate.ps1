@@ -27,7 +27,7 @@
   The skill's folder name. Default: trading-partner.
 
 .EXAMPLE
-  powershell -ExecutionPolicy Bypass -File .\validate.ps1 -Path .\SKILL.md
+  powershell -NoProfile -ExecutionPolicy Bypass -File .\validate.ps1 -Path .\SKILL.md
 .EXAMPLE
   pwsh -File ./validate.ps1 -Path ./SKILL.md -Name trading-partner
 #>

@@ -40,7 +40,7 @@ Only `SKILL.md` and `references/` are deployed.
 Every change to `SKILL.md` or `references/` is a release. Changes to `README.md`, `evals/`, `validate.ps1` or `deploy.ps1` alone are not.
 
 1. Bump `metadata.version` in `SKILL.md`, and the install marker `TP-<version>-<suffix>` in its body to match.
-2. Check the frontmatter: `powershell -ExecutionPolicy Bypass -File .\validate.ps1 -Path .\SKILL.md`. It prints one line per problem and exits 1, or `SKILL.md check passed`.
+2. Check the frontmatter: `powershell -NoProfile -ExecutionPolicy Bypass -File .\validate.ps1 -Path .\SKILL.md`. It prints one line per problem and exits 1, or `SKILL.md check passed`.
 3. Commit with the story ID and the version in the subject, for example `TP-US0735: First version (0.1.0)`, and push.
 4. On Windows, from the repository root: `powershell -ExecutionPolicy Bypass -File .\deploy.ps1`. It refuses a dirty or unpushed tree and runs `validate.ps1`. When that fails, it stops before building or copying anything. Otherwise it:
    - builds `trading-partner-skill-<version>.zip` in `~\Downloads`;
@@ -159,6 +159,7 @@ All with Alex on 2026-12-17 unless noted.
 18. **From Grok's review at `9a6625c` (0.1.11):** G12 and G13 were already closed by 0.1.10 (PR1-20, PR1-18).
    - The standing calendar-completeness line is normal risk in the 5 anchor (G11).
    - research.md uses `gross of <the named costs>` (N7).
+19. **From Sol's approval at `a899373` (0.1.12, follow-up):** the README and help validator command add `-NoProfile`, because a Windows profile changed relative path resolution (PR1-24); the example's H4 swing low opens at 12-16 22:00 Kyiv so that it is confirmed at the review time (PR1-20).
 
 ## Measurements
 
