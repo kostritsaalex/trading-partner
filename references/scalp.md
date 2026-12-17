@@ -17,8 +17,9 @@ timeframes, the price evidence and the event window.
     would make it rateable (Alex's broker bid/ask with the time).
   - A measured spread that makes an otherwise rateable scalp unsuitable now: **WAIT**, with the
     spread and what it would need to be.
-- **Costs.** The spread is a large part of a scalp's reward. R:R to take 1 is always net of the
-  measured spread.
+- **Costs.** The spread is a large part of a scalp's reward. R:R to take 1 is net of the measured
+  spread, and labelled `gross of <the other costs>` when any applicable cost (financing over the
+  rollover, commission) sits outside the figure.
 - **Session.** Name the session the trade sits in (Asian, London, New York) and whether it crosses
   the daily rollover, where spreads widen.
 - **Events.** The event rule in `references/scoring.md` applies, with the exposure window measured

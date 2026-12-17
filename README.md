@@ -79,7 +79,7 @@ TP-US0735, AC 2. Rules from skill-creation-best-practices 1.4 (`SKILL.md`, "Befo
   - `close` and bid/ask are not one snapshot;
   - the calendar's response shape (`result` and `status` only), behind the per-leg coverage rule.
 - **One coherent unit.** Rating one posted setup. Where the data comes from stays in market-data. Strategy rules, journaling and position sizing are out of scope; the description names the near misses.
-- **Defaults, not menus.** Style defaults to swing-leaning intraday/swing, and scalp only on Alex's word. Calendar with `min_importance=0`. One cost convention (net when costs are evidenced, otherwise gross and labelled).
+- **Defaults, not menus.** Style is the agent's choice with a reason on the Style line when Alex names none (AC 5), and scalp only on Alex's word. Calendar with `min_importance=0`. One cost convention (net when costs are evidenced, otherwise gross and labelled).
 - **Description**: imperative, user intent, pushy ("even when the message is only a ticker and a timeframe"), with English, Russian and Ukrainian examples and the near misses named. It is 752 characters, under the 1024 limit checked by `validate.ps1`.
 - **Gotchas in `SKILL.md`** (section 9), where the agent reads them before it meets them.
 - **Checks around irreversible steps**: no orders, ever; alerts only on Alex's explicit request, through market-data.
@@ -146,6 +146,11 @@ All with Alex on 2026-12-17 unless noted.
    - The 5 anchor uses the section 5 R:R basis (gross of unseen costs) and the high-impact event rule (PR1-19).
    - The worked example names its D1 swing points and calls H4 unclear; it states the distance to the gross limit without judging the swap (PR1-20, PR1-22).
    - CHECKED distinguishes an empty response from "no high-impact events returned"; the tentative-time rule is high-impact only (PR1-21).
+16. **From Grok's review at `9f9063d` (0.1.9):** G7 and N6 were already closed by 0.1.8.
+   - The 5 anchor and the caps name importance-1 releases; an AGAINST line that only names an unseen financing or commission cost is normal risk (G8).
+   - "Verified empty (provider answer)" only for an empty `result`; rows without importance 1 are "no importance-1 release" (G9).
+   - Once the style is swing, D1 bars are required (G10).
+   - The example says why its M15 is a swing (N4); the remaining short cost phrases name their costs, and the near-limit AGAINST trigger has a size outside FX (N5).
 
 ## Measurements
 

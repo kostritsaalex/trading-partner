@@ -10,7 +10,7 @@ Start from what the setup is, then apply caps.
 
 | Score | Use it when |
 |---|---|
-| 5 | Eligible; with the controlling trend or after a confirmed reversal; a clean level at entry; R:R to take 1 of 1.5 or more on the basis in `SKILL.md` section 5 (gross of costs you cannot see); no relevant high-impact release risk in the exposure window (see "Events"); nothing material in AGAINST beyond normal risk |
+| 5 | Eligible; with the controlling trend or after a confirmed reversal; a clean level at entry; R:R to take 1 of 1.5 or more on the basis in `SKILL.md` section 5 (gross of costs you cannot see); no relevant high-impact release risk in the exposure window (see "Events"); nothing material in AGAINST beyond normal risk (a line that only names an unseen financing or commission cost is normal risk) |
 | 4 | Eligible and every cap clear, with minor issues you name in AGAINST |
 | 3 | A cap applies, or the setup needs a condition first; say the condition in "Take it?" |
 | 2 | Poor geometry or structure: R:R far below the floor, entry in the middle of a range, a stop with no structure behind it |
@@ -25,7 +25,7 @@ Apply every cap that fits; the lowest one wins.
   most 3. Unknown financing or commission does not cap; the ratio is labelled `gross of <costs>`
   (`SKILL.md`, section 5).
 - **Against the controlling trend without a confirmed reversal**: at most 3 (see "Trend").
-- **Release in the exposure window** (see "Events"): at most 3, or WAIT.
+- **Importance-1 release in the exposure window** (see "Events"): at most 3, or WAIT.
 - **Supplied levels on the wrong side** (`SKILL.md`, section 5): no TAKE; usually 2.
 - **Chasing** is a flag, not a cap: if price has left the entry, check whether the trigger or the
   entry range still holds, and recompute R:R from the price available now. Past one third of the
@@ -112,3 +112,6 @@ An M15 close below 1.08390.
 COMMENT
 Good structure, but CPI decides it. Wait: re-rate after the release, or re-rate a plan flat by 15:00 Kyiv and buy only on a fresh ask above 1.08390 and at or below 1.08538.
 ```
+
+This M15 is a swing only because the plan holds to Friday's close; an M15 idea that is flat
+inside the session is the usual intraday case.

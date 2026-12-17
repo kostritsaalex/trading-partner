@@ -32,8 +32,9 @@ answer per leg over the whole window counts as coverage, and he accepts the resi
 2. The leg is **covered** when its call returned `status` `ok` for exactly that window. Its events
    inside the window with `importance` 1 (high) are the ones that cap; `importance` 0 (medium)
    does not cap and need not be listed, unless Alex named that release (Alex, 2026-12-17: only
-   high-impact news matters). An empty response: write "verified empty (provider answer)" for
-   that leg in CHECKED. Only medium rows: write "status ok, no high-impact events returned".
+   high-impact news matters). Only when `result` is empty: write "verified empty (provider answer)" for that leg in
+   CHECKED. Rows came back and none has importance 1: write "status ok, no importance-1 release"
+   (name a medium row only when Alex named that release).
 3. A failed call, a `status` other than `ok`, a missing leg, or a window shorter than the exposure
    window: coverage for that leg is **not proven**, and the verdict is UNRATED (`SKILL.md`,
    section 4). Name the leg and what came back.
@@ -73,7 +74,7 @@ timestamps is not verified (README, Measurements), so it does not prove the age 
   label it "spread from the bid/ask snapshot".
 - Deduct each evidenced cost once, on the basis in `SKILL.md`, section 5: the bid/ask side for a
   market-now entry (the spread is already in it), the order level for a pending one.
-- Financing matters only when the holding window crosses the daily rollover; commission and slippage only where a source or Alex gives them.
+- Deduct financing when the holding window crosses the daily rollover and Alex has given the figure; commission and slippage only where a source or Alex gives them.
 - Costs you cannot see (financing, commission): they do not block a rating; label the ratio
   `gross of <costs>` (`SKILL.md`, section 5). Where Alex has given his account's commission or
   swap, use it as evidenced.

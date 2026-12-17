@@ -2,7 +2,7 @@
 name: trading-partner
 description: "Use this skill whenever Alex posts a trade setup for you to rate or review: a pair or instrument with a timeframe, with or without a direction, entry, stop, targets or a chart screenshot, for example 'EURUSD M15 long, rate it', 'GBPJPY H1', 'оцени сетап XAUUSD H4 шорт', 'що скажеш по US100 M30?'. You research it through TradingView and answer with a 1-5 verdict, levels and reasons in one fixed English template, independently of the other trader agents. Load it in Russian, Ukrainian or English, even when the message is only a ticker and a timeframe, and before you open a chart or call a market data tool. Not for a plain price or quote question (market-data), general trading or strategy talk, journaling a closed trade, or position sizing alone."
 metadata:
-  version: "0.1.8"
+  version: "0.1.9"
   canonical: "~/Repositories/AI-Skills/trading-partner (Windows: ~\\Repositories\\AI-Skills\\trading-partner). The repository copy is authoritative; any deployed copy may be stale"
 ---
 
@@ -13,7 +13,7 @@ compares the answers side by side before he decides. Your answer is useful to hi
 independent, built on data you actually fetched, and in the same template as everyone else's.
 You rate; Alex decides and places every order.
 
-Install marker: `TP-0.1.8-5145f879` (quote it when asked which version of this skill you see).
+Install marker: `TP-0.1.9-c41e7a20` (quote it when asked which version of this skill you see).
 
 Write the whole answer in English, whatever language the setup was posted in.
 
@@ -32,7 +32,8 @@ Alex less than six honest views that disagree.
 - **Style.** Alex's word wins when he names one. Otherwise choose intraday or swing yourself from
   the timeframe and the picture, and give the reason on the Style line: an M15 idea is usually
   intraday, H4 and D1 usually swing, and H1 can be either. Look at the frames you judge useful;
-  for a swing Alex looks at H1, H4 and sometimes D1. Scalp only when Alex says scalp; then read
+  once the style is swing, D1 bars are required (the controlling frame), with H1 and H4 as extra
+  frames. Scalp only when Alex says scalp; then read
   `references/scalp.md` before anything else.
 - **Screenshot.** It shows what Alex sees. Every number in your answer still comes from data. If
   you cannot see images, say so in one line and work from data.
@@ -86,7 +87,8 @@ reopen, with no score.
   - **Market now**: the fill is the execution side, the ask for a long and the bid for a short.
     R:R = (take 1 − ask − other costs) / (ask − stop + other costs) for a long, mirrored for a
     short; the spread is already in that side, so do not deduct it again. Without a bid/ask, use
-    the posted entry, deduct nothing you cannot evidence, and label the ratio "gross".
+    the posted entry, deduct nothing you cannot evidence, and label the ratio `gross of <the named costs>`, naming
+    what is missing (the spread, financing, commission).
 - **Fill limit, per basis.** A TradingView bid/ask has no verified time, so the real fill is
   unknown. For every TAKE, and every condition that would lead to one, give the fill limit: the
   worst entry that still gives 1.5. Name its basis, and compute it again whenever the advice
@@ -121,8 +123,9 @@ reopen, with no score.
   and for intraday and swing stops they are small (Alex, 2026-12-17: a small deviation is fine).
   Do not WAIT for them, do not assume a size, and do not let them block a TAKE. Compute R:R and
   the fill limit with the costs you can evidence (the spread), label the ratio
-  `gross of <the named costs>`, and give them one AGAINST line when the fill sits within about a
-  pip of the limit. Slippage is covered by the fill limit. Costs Alex gives for his account count
+  `gross of <the named costs>`, and give them one AGAINST line when the fill sits close to the
+  limit: about one pip on FX (0.0001, or 0.01 on a JPY quote), a similarly small price distance on
+  a metal or an index. Such a line is normal risk; it does not keep a setup off 5. Slippage is covered by the fill limit. Costs Alex gives for his account count
   as evidenced: `c` and `s` are in price units, and each unit moves the limit one unit against you
   (lower for a long, higher for a short). Pips are a display for FX only: say the size (0.0001, or
   0.01 for a JPY quote); metals and indices use price units.
@@ -196,7 +199,7 @@ AGAINST
 
 CHECKED
 - <tool and symbol>: <what came back>, retrieved <HH:MM:SS> Kyiv, <update_mode>
-- <calendar, one line per leg: currency, UTC window, the filter you sent (`min_importance=0` is "medium and high"; -1 is all, 1 is high only), status, relevant events or "verified empty (provider answer)">
+- <calendar, one line per leg: currency, UTC window, the filter you sent (`min_importance=0` is "medium and high"; -1 is all, 1 is high only), status, relevant events, "no importance-1 release" or "verified empty (provider answer)">
 
 INVALIDATION
 <the price or event that kills the idea, and on which timeframe close>
