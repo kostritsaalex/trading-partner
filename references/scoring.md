@@ -40,6 +40,10 @@ Apply every cap that fits; the lowest one wins.
   once the second bar after it has closed.
 - **Up**: higher swing highs and higher swing lows. **Down**: the reverse. Anything else: range or
   unclear. Label each higher timeframe you looked at, and describe a conflict between them.
+- Name the swing points behind any trend you claim (bar open date or time in Kyiv and price, for
+  example "lows 1.0731 on 12-08, 1.0790 on 12-12"), so Alex can check them on the chart. If you
+  cannot name them, call the trend unclear, and the trend anchor of a 5 does not apply. There is
+  no fixed bar count.
 - **Confirmed reversal**: a closed bar beyond the latest confirmed swing in the adverse direction
   (for a long against a downtrend, a close above the last swing high), plus a retest that holds
   when the setup needs a retest before entry.

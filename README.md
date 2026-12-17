@@ -139,7 +139,8 @@ All with Alex on 2026-12-17 unless noted.
    - Style is the agent's call when Alex names none, with the reason on the Style line: M15 usually intraday, H4 and D1 usually swing, H1 either. The agent looks at the frames it judges useful (G2).
    - Session levels are no longer required marks; the current session is described in words, with no price taken from a session name (G4).
    - Wilder ATR on closed bars; `Take 2: none` allowed; a closed market stays UNRATED (N1 to N3).
-   - G5 (trend from named pivots) and G6 (a calculator script): explained to Alex, his answer pending.
+   - A claimed trend names its swing points (date or time and price); without them the trend is unclear and the trend anchor of a 5 does not apply; no fixed bar count (G5, Alex).
+   - A fill-limit calculator script goes to its own story, TP-US0736 (G6, Alex).
 
 ## Measurements
 
@@ -169,7 +170,6 @@ All with Alex on 2026-12-17 unless noted.
 - `validate.ps1` on Windows PowerShell 5.1: rerun Sol's `"Bad \q escape"` case there.
 - CHECKED said "medium and high" for a `min_importance=0` call in r4 (a, a2, a3, a4). Fixed in the example (0.1.3) and the template (0.1.4); a2 in r5 names the filter correctly, the other cases were not re-run.
 - a3 and a4 also break structure on the closed M15 bar, so no case isolates a quote-only stop breach or equality at the stop (Sol, PR1-12).
-- Grok's G5 (trend from named pivots) and G6 (a fill-limit script): Alex's answer pending.
 - No case yet for a stale bar reference, the closed-bar rule, a screenshot, a tie between two TAKEs, or independence.
 - `skills-ref validate` (agentskills) was not run; `validate.ps1` covers the frontmatter.
 - The freshness limits (swing 15 min, intraday 5 min) are proposals, to be checked against real use.
