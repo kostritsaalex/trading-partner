@@ -1,0 +1,20 @@
+# Scalp
+
+Read this only when Alex says scalp. Everything in `SKILL.md` still applies; this file changes the
+timeframes, the price evidence and the event window.
+
+- **Timeframes.** Signal M1 to M15, context M15 and H1. Structure, levels and R:R as in
+  `SKILL.md`, section 5, with a structural stop; no fixed pip stop.
+- **Price evidence.** A fresh, same-symbol, timestamped `bid` and `ask` from one
+  `tv-get-symbol-data` call (`update_time`, `update_mode` `streaming`), with the spread computed
+  from that pair at the decision. There is no bar-reference fallback for scalp.
+  - No verified execution quote or spread: **UNRATED**, no score, the gap named.
+  - A measured spread that makes an otherwise rateable scalp unsuitable now: **WAIT**, with the
+    spread and what it would need to be.
+- **Costs.** The spread is a large part of a scalp's reward. R:R to take 1 is always net of the
+  measured spread.
+- **Session.** Name the session the trade sits in (Asian, London, New York) and whether it crosses
+  the daily rollover, where spreads widen.
+- **Events.** The event rule in `references/scoring.md` applies, with the exposure window measured
+  in minutes of this scalp's life. After a release: a fresh rating only once the spread and the
+  trigger have been checked again.

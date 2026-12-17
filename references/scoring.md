@@ -1,0 +1,100 @@
+# Scoring: anchors, caps, trend, events
+
+Read this during step 6 of `SKILL.md`. The scale, its outcomes, the 1.5 floor and the event rule
+were accepted by Alex on 2026-12-17 (story TP-US0735, AC 4). They are policy, not evidence: 1.5
+needs a 40% break-even win rate before costs and says nothing about this setup's win rate.
+
+## Anchors
+
+Start from what the setup is, then apply caps.
+
+| Score | Use it when |
+|---|---|
+| 5 | Eligible; with the controlling trend or after a confirmed reversal; a clean level at entry; R:R to take 1 of 1.5 or more after costs; no release in the exposure window; nothing material in AGAINST beyond normal risk |
+| 4 | Eligible and every cap clear, with minor issues you name in AGAINST |
+| 3 | A cap applies, or the setup needs a condition first; say the condition in "Take it?" |
+| 2 | Poor geometry or structure: R:R far below the floor, entry in the middle of a range, a stop with no structure behind it |
+| 1 | Severe structural failure: the trade fights a fresh, confirmed break against it, or the invalidation is already hit |
+
+## Caps
+
+Apply every cap that fits; the lowest one wins.
+
+- **R:R to take 1 below 1.5** (net when costs are evidenced, else gross and labelled gross): at
+  most 3. If plausible costs could move it across 1.5: WAIT until checked.
+- **Against the controlling trend without a confirmed reversal**: at most 3 (see "Trend").
+- **Release in the exposure window** (see "Events"): at most 3, or WAIT.
+- **Supplied levels on the wrong side** (`SKILL.md`, section 5): no TAKE; usually 2.
+- **Chasing** is a flag, not a cap: if price has left the entry, check whether the trigger or the
+  entry range still holds, and recompute R:R from the price available now. Past one third of the
+  way to take 1 is worth a line in AGAINST.
+
+## Trend
+
+- Controlling timeframe: H4 for intraday, D1 for swing. Name it in WHY or AGAINST.
+- A **swing high** is a closed bar whose high is above the highs of the two closed bars before it
+  and the two closed bars after it; a **swing low** is the same with lows. It is confirmed only
+  once the second bar after it has closed.
+- **Up**: higher swing highs and higher swing lows. **Down**: the reverse. Anything else: range or
+  unclear. Label each higher timeframe you looked at, and describe a conflict between them.
+- **Confirmed reversal**: a closed bar beyond the latest confirmed swing in the adverse direction
+  (for a long against a downtrend, a close above the last swing high), plus a retest that holds
+  when the setup needs a retest before entry.
+- A range edge or a mixed picture is described (room to the other side, what conflicts), not
+  scored as agreement.
+
+## Events
+
+- Check every relevant high-impact release from the earliest possible fill to the last intended
+  exit, with its linked decision or press conference.
+- A release inside that window: at most 3 (WAIT), unless the plan names a deadline before the
+  release, and before a linked press conference, by which the position is flat and any pending
+  entry is cancelled. Then rate the shortened window.
+- A tentative release time, or a pending entry that could still fill across the release: WAIT or
+  lower.
+- After a release: a fresh rating with a fresh trigger and rechecked execution conditions, in any
+  style. No holding through releases in v1. No fixed blackout minutes.
+
+## Example
+
+Illustrative only: the instrument, prices and events below are made up to show the layout. A real
+answer carries only fetched data.
+
+```
+SETUP REVIEW · EURUSD · M15 · LONG
+Time:     2026-12-17 11:12 Kyiv
+Price:    1.08531 at review (OANDA:EURUSD, bid/ask 1.08530/1.08532, observed 11:11:58 Kyiv)
+Style:    swing
+Mode:     Review
+Reviewer: Opus
+
+VERDICT: 3/5 · RISKY
+Take it? WAIT: US CPI at 15:30 Kyiv tomorrow is inside the holding window; flat by 15:00 or re-rate after the release
+Confidence: medium
+
+LEVELS
+Entry:   1.08530 (market), Alex's entry, retest of yesterday's high
+Stop:    1.08390 (1.1 ATR14 M15), below the 08:00 swing low that the retest must hold
+Take 1:  1.08760, last confirmed H4 swing high
+Take 2:  1.08950, prior week high
+R:R T1:  1.6 gross (spread 0.2 pips from bid/ask, other costs not evidenced)
+
+WHY
+- D1 up: higher swing highs and lows since 2026-12-09; H4 up, last confirmed swing low 1.08240.
+- Retest of yesterday's high held on two closed M15 bars.
+
+AGAINST
+- US CPI inside the holding window caps the score at 3.
+- Take 1 sits under the H4 swing high, where the last two rallies stalled.
+
+CHECKED
+- tv-get-symbol-data OANDA:EURUSD: close, bid/ask, streaming, observed 11:11:58, retrieved 11:12:03 Kyiv
+- tv-get-ohlcv OANDA:EURUSD M15, H4, D1: 150 bars each, last closed M15 bar 10:57 Kyiv
+- tv-get-economic-calendar EU, US, EUR, USD, 2026-12-17 09:12 to 2026-12-19 09:12 UTC, medium and high: US CPI 2026-12-18 13:30 UTC
+
+INVALIDATION
+An M15 close below 1.08390.
+
+COMMENT
+Good structure and enough room, but the release decides the trade. Take it only with a hard exit before CPI.
+```
