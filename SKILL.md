@@ -263,8 +263,8 @@ supplies is `Alex's quote:` and takes neither prefix. Calendar and news lines ke
   parenthesis ends with `; after MT5 <tool> failed: <short reason>`, for example `; after MT5
   get_tick failed: terminal not running` or `; after MT5 get_tick failed: quote 7 min old, limit
   5 min`. The first CHECKED line gives the MT5 step: the error as it came back, `pair not
-  verified (<pair_reason>)` with no minute count, or `quote <n> min old, limit <m> min`. Nothing
-  about the switch goes above `VERDICT:`. A harness with no route to MT5 says nothing about it.
+  verified (<pair_reason>)` with no minute count, or `quote <n> min old, limit <m> min`. Apart
+  from that Price ending, nothing about the switch goes above `VERDICT:`. A harness with no route to MT5 says nothing about it.
 
 **Verdict forms.**
 - One rated idea, or Blind with a clear side: `VERDICT: <n>/5 · <LABEL>`.

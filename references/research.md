@@ -143,7 +143,8 @@ one home of the rule in this skill.
    answers that it has no server `mt5-quotes` (market-data case a): use TradingView and say
    nothing about MT5 anywhere in the answer. claude.ai and other cloud sessions are this case.
 4. **Switch to TradingView** only on these, checked in this order:
-   - **s1** an mt5-quotes call returns an `error` field. Two errors get one repeat first: bars
+   - **s1** an mt5-quotes call for the traded symbol returns an `error` field (a failed
+     related-pair context call is missing context, not a switch). Two errors get one repeat first: bars
      "not up to date yet" (call again after a few seconds), and "MT5 bar times before ... cannot
      be shown to be UTC" (the count reached before 2025-07-20 21:00 UTC: call again with a count
      whose bars all open inside that window). Only a second error is s1;
