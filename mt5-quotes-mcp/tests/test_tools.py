@@ -190,8 +190,13 @@ def test_tick_on_server_basis_is_converted(mt5):
 # --- bars ------------------------------------------------------------------------
 
 def hourly(mt5, first_open, n):
-    mt5.state.rates[("EURUSD", mt5.TIMEFRAME_H1)] = [
-        mt5.bar(first_open + i * H1) for i in range(n)]
+    rows(mt5, [first_open + i * H1 for i in range(n)])
+
+
+def rows(mt5, opens, tick_after_newest_s=60):
+    """H1 rows at these raw opens, and a latest tick inside the newest bar."""
+    mt5.state.rates[("EURUSD", mt5.TIMEFRAME_H1)] = [mt5.bar(t) for t in opens]
+    mt5.state.ticks["EURUSD"] = mt5.tick(opens[-1] + tick_after_newest_s)
 
 
 def test_closed_only_drops_the_forming_bar(mt5):
@@ -247,8 +252,7 @@ def test_empty_history(mt5):
 
 def test_server_basis_converts_bars_by_new_york_rule(mt5):
     # Raw Monday 00:00 server time, either side of 1 November 2026.
-    mt5.state.rates[("EURUSD", mt5.TIMEFRAME_H1)] = [
-        mt5.bar(utc(2026, 10, 26)), mt5.bar(utc(2026, 11, 2))]
+    rows(mt5, [utc(2026, 10, 26), utc(2026, 11, 2)])
     result = make(basis=SERVER_BASIS).get_bars("EURUSD", "H1", count=2)
     assert [(b["time_utc"], b["server_utc_offset_hours"]) for b in result["bars"]] == [
         ("2026-10-25T21:00:00Z", 3), ("2026-11-01T22:00:00Z", 2)]
@@ -257,8 +261,7 @@ def test_server_basis_converts_bars_by_new_york_rule(mt5):
 
 def test_server_basis_bar_before_covered_range_is_an_error(mt5):
     early = utc(2026, 10, 19)  # raw Monday 00:00, a week before the earliest anchor
-    mt5.state.rates[("EURUSD", mt5.TIMEFRAME_H1)] = [
-        mt5.bar(early), mt5.bar(utc(2026, 10, 26))]
+    rows(mt5, [early, utc(2026, 10, 26)])
     result = make(basis=SERVER_BASIS).get_bars("EURUSD", "H1", count=2)
     assert result["error"] == ("MT5 bar times before 2026-10-25T21:00:00Z cannot be shown "
                                "to be UTC")
@@ -267,9 +270,74 @@ def test_server_basis_bar_before_covered_range_is_an_error(mt5):
 
 
 def test_utc_basis_returns_old_bars(mt5):
-    mt5.state.rates[("EURUSD", mt5.TIMEFRAME_H1)] = [mt5.bar(utc(2020, 1, 6))]
+    rows(mt5, [utc(2020, 1, 6)])
     result = make().get_bars("EURUSD", "H1", count=1)
     assert result["bars"][0]["time_utc"] == "2020-01-06T00:00:00Z"
+
+
+# --- history check (plan section 6, Alex H1 (a)) ------------------------------------
+
+def test_stale_history_is_an_error(mt5):
+    # Step 3 case: the newest H1 row is weeks behind the latest tick.
+    newest = utc(2026, 10, 26, 23)
+    rows(mt5, [newest - H1, newest])
+    mt5.state.ticks["EURUSD"] = mt5.tick(NOW)
+    result = make().get_bars("EURUSD", "H1", count=1)
+    assert result["error"] == ("MT5 bars for EURUSD are not up to date yet; "
+                               "try again in a few seconds")
+    assert result["diagnostic"] == {"newest_bar_raw_epoch": newest, "tick_raw_epoch": NOW}
+    assert "bars" not in result
+
+
+def test_history_check_runs_before_any_conversion(mt5):
+    # Stale rows outside the covered range report staleness, not the range.
+    rows(mt5, [utc(2026, 10, 19)])
+    mt5.state.ticks["EURUSD"] = mt5.tick(NOW)
+    result = make(basis=SERVER_BASIS).get_bars("EURUSD", "H1", count=1)
+    assert result["error"].startswith("MT5 bars for EURUSD are not up to date yet")
+
+
+def test_weekend_history_passes(mt5):
+    # Market closed: last tick Friday 21:59, inside the last H1 bar; request Sunday.
+    hourly(mt5, utc(2026, 12, 18, 18), 4)
+    mt5.state.ticks["EURUSD"] = mt5.tick(utc(2026, 12, 18, 21, 59))
+    result = make(now=utc(2026, 12, 20, 12)).get_bars("EURUSD", "H1", count=3)
+    assert result["returned"] == 3
+    assert result["history_check"] == "newest bar matches the latest tick"
+
+
+@pytest.mark.parametrize("tick_lag, passes", [(H1 - 1, True), (H1, False)])
+def test_m1_lag_floor_is_one_hour(mt5, tick_lag, passes):
+    newest = NOW - 2 * H1
+    mt5.state.rates[("EURUSD", mt5.TIMEFRAME_M1)] = [mt5.bar(newest)]
+    mt5.state.ticks["EURUSD"] = mt5.tick(newest + tick_lag)
+    result = make().get_bars("EURUSD", "M1", count=1)
+    assert ("error" not in result) is passes
+
+
+@pytest.mark.parametrize("tick_lag, passes", [(2 * 14400 - 1, True), (2 * 14400, False)])
+def test_h4_lag_is_two_bar_lengths(mt5, tick_lag, passes):
+    newest = NOW - 3 * 14400
+    mt5.state.rates[("EURUSD", mt5.TIMEFRAME_H4)] = [mt5.bar(newest)]
+    mt5.state.ticks["EURUSD"] = mt5.tick(newest + tick_lag)
+    result = make().get_bars("EURUSD", "H4", count=1)
+    assert ("error" not in result) is passes
+
+
+def test_last_charted_symbol_skips_the_check(mt5):
+    mt5.state.symbols["EURUSD"].chart_mode = mt5.SYMBOL_CHART_MODE_LAST
+    rows(mt5, [utc(2026, 10, 26, 23)])
+    mt5.state.ticks.pop("EURUSD")
+    result = make().get_bars("EURUSD", "H1", count=1)
+    assert result["history_check"] == "skipped: bars follow Last prices"
+    assert calls(mt5, "symbol_info_tick") == []
+
+
+def test_no_tick_for_the_history_check(mt5):
+    rows(mt5, [NOW - 2 * H1])
+    mt5.state.ticks.pop("EURUSD")
+    result = make().get_bars("EURUSD", "H1", count=1)
+    assert result["error"] == "no tick from MT5 for EURUSD"
 
 
 # --- time basis ------------------------------------------------------------------

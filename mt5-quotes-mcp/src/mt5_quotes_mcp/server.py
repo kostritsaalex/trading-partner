@@ -16,6 +16,9 @@ log = logging.getLogger("mt5_quotes_mcp")
 FEED = "broker CFD"
 STALE_AFTER_S = 600
 MAX_BARS = 5000
+# A Bid bar can trail the tick time when only Ask moves; the floor keeps a quiet
+# minute from failing M1..M30, and the stale cache seen in step 3 was weeks old.
+HISTORY_LAG_FLOOR_S = 3600
 MAX_SEARCH_RESULTS = 50
 VOLUME_NOTE = "tick_volume counts ticks; real volume is 0 for FX CFDs"
 TIME_BASIS_LABELS = {
@@ -146,9 +149,10 @@ class Tools:
                 raise ToolError("closed_only must be true or false")
             with mt5_read.attached(self.mt5_path, self.list_pids):
                 account = self._connected_account()
-                _, added = self._symbol_ready(name, account)
+                info, added = self._symbol_ready(name, account)
                 try:
-                    bars, held = self._read_bars(name, timeframe, count, closed_only)
+                    bars, held, history_check = self._read_bars(
+                        name, info, timeframe, count, closed_only)
                 except ToolError as error:
                     if added:
                         error.extra["market_watch_added"] = True
@@ -159,6 +163,7 @@ class Tools:
                     "time_basis": TIME_BASIS_LABELS[self.basis.kind],
                     "requested": count, "returned": len(bars),
                     "bars": bars,
+                    "history_check": history_check,
                     "volume_note": VOLUME_NOTE,
                     "market_watch_added": added,
                 }
@@ -167,14 +172,36 @@ class Tools:
                 return result
         return self._respond(work)
 
-    def _read_bars(self, symbol, timeframe, count, closed_only):
-        """Bars oldest first and the number of rows MT5 held.
+    @staticmethod
+    def _check_history_current(symbol, info, rows, length_s):
+        """Fail when the newest bar trails a fresh tick (plan section 6, Alex H1 (a)).
+
+        In step 3 a first call served bars seven weeks old, from the terminal's cache
+        before its history synced. Both times are raw epochs in the same clock. In a
+        closed market the last tick falls inside the last bar, so valid history passes.
+        Last-charted bars move on trades while ticks also move on Bid/Ask, so they are
+        not checked.
+        """
+        if not mt5_read.bars_follow_bid(info):
+            return "skipped: bars follow Last prices"
+        tick_raw = int(mt5_read.tick(symbol).time)
+        newest_raw = int(rows[-1]["time"])
+        if tick_raw - newest_raw >= max(2 * length_s, HISTORY_LAG_FLOOR_S):
+            raise ToolError(f"MT5 bars for {symbol} are not up to date yet; "
+                            "try again in a few seconds",
+                            diagnostic={"newest_bar_raw_epoch": newest_raw,
+                                        "tick_raw_epoch": tick_raw})
+        return "newest bar matches the latest tick"
+
+    def _read_bars(self, symbol, info, timeframe, count, closed_only):
+        """Bars oldest first, the number of rows MT5 held and the history check result.
 
         One row more than asked: the forming bar, if any, is the last row. A time
         test decides "closed", because over a weekend the last row is already closed.
         """
         rows = mt5_read.rates(symbol, timeframe, count + 1)
         length_s = TIMEFRAMES[timeframe][1]
+        history_check = self._check_history_current(symbol, info, rows, length_s)
         now = self.now()
         bars = []
         for row in rows:
@@ -188,7 +215,7 @@ class Tools:
                 "tick_volume": int(row["tick_volume"]), "spread": int(row["spread"]),
                 "server_utc_offset_hours": timeconv.server_offset_for_utc(open_utc),
             })
-        return bars[-count:], len(rows)
+        return bars[-count:], len(rows), history_check
 
     def get_symbol_info(self, symbol):
         def work():
