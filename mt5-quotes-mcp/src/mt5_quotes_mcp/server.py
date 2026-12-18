@@ -151,7 +151,8 @@ class Tools:
                 account = self._connected_account()
                 _, added = self._symbol_ready(name, account)
                 try:
-                    bars, held = self._read_bars(name, timeframe, count, closed_only)
+                    bars, held, history_note = self._read_bars(
+                        name, timeframe, count, closed_only)
                 except ToolError as error:
                     if added:
                         error.extra["market_watch_added"] = True
@@ -165,6 +166,8 @@ class Tools:
                     "volume_note": VOLUME_NOTE,
                     "market_watch_added": added,
                 }
+                if history_note:
+                    result["history_note"] = history_note
                 if len(bars) < count:
                     result["note"] = f"terminal history holds {held} {timeframe} bars"
                 return result
@@ -180,23 +183,28 @@ class Tools:
         inside the last bar, so valid history passes. Every symbol is checked: OANDA
         reports chart mode Last for FX, gold and indices alike (step 5).
         """
-        tick_raw = int(mt5_read.tick(symbol).time)
+        try:
+            tick_raw = int(mt5_read.tick(symbol).time)
+        except ToolError:
+            # No reference tick: keep the history MT5 has, unchecked (Sol R5-01).
+            return "not checked against a tick: MT5 returned no tick for this symbol"
         newest_raw = int(rows[-1]["time"])
         if tick_raw - newest_raw >= max(2 * length_s, HISTORY_LAG_FLOOR_S):
             raise ToolError(f"MT5 bars for {symbol} are not up to date yet; "
                             "try again in a few seconds",
                             diagnostic={"newest_bar_raw_epoch": newest_raw,
                                         "tick_raw_epoch": tick_raw})
+        return None
 
     def _read_bars(self, symbol, timeframe, count, closed_only):
-        """Bars oldest first and the number of rows MT5 held.
+        """Bars oldest first, the number of rows MT5 held and the history check note.
 
         One row more than asked: the forming bar, if any, is the last row. A time
         test decides "closed", because over a weekend the last row is already closed.
         """
         rows = mt5_read.rates(symbol, timeframe, count + 1)
         length_s = TIMEFRAMES[timeframe][1]
-        self._check_history_current(symbol, rows, length_s)
+        history_note = self._check_history_current(symbol, rows, length_s)
         now = self.now()
         bars = []
         for row in rows:
@@ -210,7 +218,7 @@ class Tools:
                 "tick_volume": int(row["tick_volume"]), "spread": int(row["spread"]),
                 "server_utc_offset_hours": timeconv.server_offset_for_utc(open_utc),
             })
-        return bars[-count:], len(rows)
+        return bars[-count:], len(rows), history_note
 
     def get_symbol_info(self, symbol):
         def work():
@@ -269,7 +277,7 @@ def build_app(tools):
     # mcp 2.x renamed FastMCP to MCPServer (SDK migration guide, "FastMCP renamed to MCPServer").
     from mcp.server.mcpserver import MCPServer
 
-    app = MCPServer("mt5-quotes")
+    app = MCPServer("mt5-quotes", version="0.1.0")
 
     @app.tool()
     def get_tick(symbol: str) -> dict:

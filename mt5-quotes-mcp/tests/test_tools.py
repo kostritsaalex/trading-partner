@@ -323,11 +323,22 @@ def test_h4_lag_is_two_bar_lengths(mt5, tick_lag, passes):
     assert ("error" not in result) is passes
 
 
-def test_no_tick_for_the_history_check(mt5):
+def test_no_tick_keeps_history_unchecked(mt5):
+    # Sol R5-01: without a reference tick the bars MT5 has are returned, with a note.
     rows(mt5, [NOW - 2 * H1])
     mt5.state.ticks.pop("EURUSD")
     result = make().get_bars("EURUSD", "H1", count=1)
-    assert result["error"] == "no tick from MT5 for EURUSD"
+    assert result["returned"] == 1
+    assert result["history_note"] == ("not checked against a tick: MT5 returned no tick for "
+                                      "this symbol")
+
+
+def test_stale_tick_still_catches_stale_history(mt5):
+    # Weekend: the latest tick is two days old, the cached bars are weeks older still.
+    rows(mt5, [utc(2026, 10, 26, 23)])
+    mt5.state.ticks["EURUSD"] = mt5.tick(utc(2026, 12, 18, 21, 59))
+    result = make(now=utc(2026, 12, 20, 12)).get_bars("EURUSD", "H1", count=1)
+    assert result["error"].startswith("MT5 bars for EURUSD are not up to date yet")
 
 
 # --- time basis ------------------------------------------------------------------
