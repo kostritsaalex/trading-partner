@@ -136,18 +136,23 @@ runs; cloud agents do not have it.
   so when you compare with an index level.
 - **Quote.** `get_tick` gives `bid`, `ask` and `time_utc`. A tick whose `time_utc` is inside the
   style's age limit at verdict time is a verified quote, scalp included: the price form is "MT5
-  fallback quote" in `SKILL.md` section 7. `stale: true` (over 10 minutes) fails every limit.
+  fallback quote" in `SKILL.md` section 7. The style's limit decides, not the tool's `stale`
+  flag (set after 10 minutes): an 11-minute tick still passes the swing limit. Name the flag in
+  CHECKED when it is set.
 - **Bars.** `get_bars` serves M1, M5, M15, M30, H1, H4 and D1, closed bars only by default;
   `time_utc` is the bar open. Weekly bars are not served: a weekly level still needs TradingView.
-  "not up to date yet" means MT5 served old cached bars: call again once after a few seconds.
+  "not up to date yet" means the newest bar trails the latest tick (both times are in its
+  `diagnostic`): old cached history or a sparse series. Call again once after a few seconds; if
+  it repeats, the bars are not usable for this rating.
 - **Costs.** Spread = ask minus bid, in price. `spread_points` is never deducted as a price.
 - **Label.** In CHECKED and the price line: "MT5 broker CFD feed, <account server>, <broker
   symbol>, fallback".
 
 ## Costs
 
-- Spread comes only from `bid` and `ask` of one `tv-get-symbol-data` answer, or from figures Alex
-  supplies. An OHLC close cannot show a spread. Its time is not verified (see `update_time`), so
+- Spread comes only from `bid` and `ask` of one `tv-get-symbol-data` answer, from one MT5
+  `get_tick` answer under "MT5 fallback" (ask minus bid, in price), or from figures Alex
+  supplies. An OHLC close cannot show a spread. A TradingView snapshot's time is not verified (see `update_time`), so
   label it "spread from the bid/ask snapshot".
 - Deduct each evidenced cost once, on the basis in `SKILL.md`, section 5: the bid/ask side for a
   market-now entry (the spread is already in it), the order level for a pending one.
