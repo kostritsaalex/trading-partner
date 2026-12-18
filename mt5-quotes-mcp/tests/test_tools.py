@@ -616,6 +616,53 @@ def test_process_list_matches_exact_path_case_insensitively():
     assert running_terminal_pids(PATH, list_processes=lambda name: []) == set()
 
 
+class FakeKernel32:
+    """Process walk that yields the given (pid, exe) entries, then ends with end_error."""
+
+    def __init__(self, entries, end_error):
+        self.entries, self.end_error, self.closed = list(entries), end_error, []
+
+    def CreateToolhelp32Snapshot(self, flags, pid):
+        return 77
+
+    def _next(self, snapshot, ref):
+        import ctypes
+        if not self.entries:
+            ctypes.set_last_error(self.end_error)
+            return False
+        ref._obj.th32ProcessID, ref._obj.szExeFile = self.entries.pop(0)
+        return True
+
+    Process32FirstW = Process32NextW = _next
+
+    def OpenProcess(self, access, inherit, pid):
+        return 0   # path not readable: None
+
+    def CloseHandle(self, handle):
+        self.closed.append(handle)
+        return True
+
+
+@pytest.mark.parametrize("entries", [[], [(100, "terminal64.exe")]])
+def test_process_walk_ending_with_an_error_is_a_failed_listing(entries):
+    # Sol W32-01: a walk that stops on an error other than ERROR_NO_MORE_FILES (18),
+    # first call or after a successful entry, is never treated as the complete list.
+    from mt5_quotes_mcp.mt5_read import ToolError, windows_processes
+    kernel32 = FakeKernel32(entries, end_error=5)
+    with pytest.raises(ToolError) as raised:
+        windows_processes("terminal64.exe", kernel32=kernel32)
+    assert raised.value.message == ("could not read the Windows process list: "
+                                    "process walk ended with error 5")
+    assert kernel32.closed == [77]
+
+
+def test_process_walk_ending_normally_lists_every_match():
+    from mt5_quotes_mcp.mt5_read import windows_processes
+    kernel32 = FakeKernel32([(100, "terminal64.exe"), (200, "python.exe"),
+                             (300, "TERMINAL64.EXE")], end_error=18)
+    assert windows_processes("terminal64.exe", kernel32=kernel32) == [(100, None), (300, None)]
+
+
 @pytest.mark.skipif(sys.platform != "win32", reason="Win32 process listing")
 def test_real_process_listing_finds_this_python():
     import os

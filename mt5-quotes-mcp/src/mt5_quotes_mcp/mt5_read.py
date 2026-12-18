@@ -66,6 +66,7 @@ TERMINAL_EXE = "terminal64.exe"
 _SNAPPROCESS = 0x2
 _QUERY_LIMITED_INFORMATION = 0x1000
 _INVALID_HANDLE = ctypes.c_void_p(-1).value
+_ERROR_NO_MORE_FILES = 18
 
 
 class _ProcessEntry(ctypes.Structure):
@@ -76,15 +77,18 @@ class _ProcessEntry(ctypes.Structure):
                 ("dwFlags", wintypes.DWORD), ("szExeFile", ctypes.c_wchar * 260)]
 
 
-def windows_processes(exe_name):
+def windows_processes(exe_name, kernel32=None):
     """(pid, full path or None) of every running process named exe_name (case-insensitive).
 
     Win32 through ctypes (Alex, plan 11.6): the PowerShell listing it replaces took most of
-    the ~1.6 s per call. A path that cannot be read (another user's process) is None.
+    the ~1.6 s per call. A path that cannot be read (another user's process) is None. The
+    walk must end with ERROR_NO_MORE_FILES; any other end is a failed listing, never a
+    partial one (Sol W32-01). kernel32 is passed in by tests only.
     """
-    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
-    kernel32.CreateToolhelp32Snapshot.restype = wintypes.HANDLE
-    kernel32.OpenProcess.restype = wintypes.HANDLE
+    if kernel32 is None:
+        kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        kernel32.CreateToolhelp32Snapshot.restype = wintypes.HANDLE
+        kernel32.OpenProcess.restype = wintypes.HANDLE
     snapshot = kernel32.CreateToolhelp32Snapshot(_SNAPPROCESS, 0)
     if snapshot in (None, _INVALID_HANDLE):
         raise ToolError("could not read the Windows process list: "
@@ -98,6 +102,10 @@ def windows_processes(exe_name):
             if entry.szExeFile.lower() == exe_name.lower():
                 found.append((entry.th32ProcessID, _image_path(kernel32, entry.th32ProcessID)))
             more = kernel32.Process32NextW(snapshot, ctypes.byref(entry))
+        ended_by = ctypes.get_last_error()
+        if ended_by != _ERROR_NO_MORE_FILES:
+            raise ToolError("could not read the Windows process list: "
+                            f"process walk ended with error {ended_by}")
     finally:
         kernel32.CloseHandle(snapshot)
     return found
