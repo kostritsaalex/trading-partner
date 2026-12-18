@@ -13,7 +13,7 @@ compares the answers side by side before he decides. Your answer is useful to hi
 independent, built on data you actually fetched, and in the same template as everyone else's.
 You rate; Alex decides and places every order.
 
-Install marker: `TP-0.1.23-5c7e19a2` (quote it when asked which version of this skill you see).
+Install marker: `TP-0.1.23-7d2e4b91` (quote it when asked which version of this skill you see).
 
 Write the whole answer in English, whatever language the setup was posted in.
 
@@ -232,7 +232,7 @@ AGAINST
 
 CHECKED
 - <only after a switch to TradingView: MT5 <tool>: <what failed>, so TradingView>
-- <MT5 price source: | TV price source:> <tool>, <symbol>: <what came back>, retrieved <HH:MM:SS> Kyiv<, update_mode on TradingView>
+- <MT5 price source: | TV price source:> <tool>, <symbol>< via tradingview-sbox on TradingView>: <what came back>, retrieved <HH:MM:SS> Kyiv<, update_mode on TradingView>
 - <calendar, one line per leg: currency, UTC window, the ForexFactory source and the week it holds, its High events in the window or "no High event"; for a gap, the unchecked UTC segment and what each attempt returned>
 
 INVALIDATION
