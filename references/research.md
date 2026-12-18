@@ -80,7 +80,8 @@ proof. The bar proves the age bound, not the feed's update mode.
 - CHECKED: "symbol data: no data. Same-symbol M1 open HH:MM Kyiv, age at most N s at verdict,
   qualifies under the M1 rule. Update mode unavailable."
 - Use that bar's close as the market-now chart reference (`SKILL.md` section 5): ratio and fill
-  limit `gross of spread` (plus any other unseen costs), and a TAKE only on a fresh broker ask or
+  limit `gross of spread` (plus any other unseen costs) unless Alex gave his spread, which is then
+  deducted, and a TAKE only on a fresh broker ask or
   bid inside the interval with the trigger holding.
 - Do not switch to another symbol for the quote.
 
