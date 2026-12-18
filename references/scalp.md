@@ -10,10 +10,11 @@ timeframes, the price evidence and the event window.
   stop.
 - **Price evidence.** A verified execution quote: a `bid` and `ask` pair with the time it was
   quoted, from one source, at the decision, with the spread computed from that pair. That means
-  a quote Alex supplies from his broker (text or a screenshot with the time), or an MT5 tick
-  inside the limit when TradingView has failed (`references/research.md`, "MT5 fallback"). A TradingView
-  `bid`/`ask` does not qualify until it is verified which field `update_time` timestamps (README,
-  Open items). There is no bar-reference fallback for scalp.
+  a verified MT5 tick at the decision (the first source, `references/research.md`, "Quote and
+  bar source"), or a quote Alex supplies from his broker (text or a screenshot with the time). A
+  TradingView `bid`/`ask` does not qualify until it is verified which field `update_time`
+  timestamps (README, Open items), and there is no bar-reference path for scalp, so a scalp that
+  moves to TradingView is UNRATED, with the failed MT5 step named.
   - No verified execution quote or spread: **UNRATED**, no score, the gap named, and say what
     would make it rateable (Alex's broker bid/ask with the time).
   - A measured spread that makes an otherwise rateable scalp unsuitable now: **WAIT**, with the

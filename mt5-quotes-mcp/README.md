@@ -3,9 +3,10 @@
 Canonical: install, configuration, run and smoke check of the read-only MT5 quotes server (TP-US0744).
 
 A read-only MCP server that serves quotes and bars from Alex's running MetaTrader 5 terminal.
-It is the trading-partner skill's fallback when TradingView fails, and it is never the primary
-source. It runs over stdio on Alex's PC only. Cloud agents (claude.ai and cloud sessions) cannot
-reach it and stay on TradingView. A remote transport is the follow-up story TP-US0745.
+It is the first source for quotes and bars in the trading-partner and market-data skills on
+Alex's PC; TradingView is their fallback (TP-US0747, MD-US0749). It runs over stdio on Alex's
+PC only. Cloud agents (claude.ai and cloud sessions) cannot reach it and stay on TradingView.
+A remote transport is the follow-up story TP-US0745.
 
 ## What it does and does not do
 
@@ -99,6 +100,11 @@ C:\Program Files\OANDA Global MetaTrader 5 Terminal\terminal64.exe
 
 To find it, open Task Manager, right-click MetaTrader 5, then choose "Open file location".
 
+The server's name is `mt5-quotes`, in the MCP entries and in mcporter (`mcporter call
+mt5-quotes.status`, checked by Alex on 2026-12-18). Codex has no mt5-quotes MCP entry: it reaches
+the server through mcporter, with `require_escalated`, because the Windows sandbox cannot read
+the base Python. How agents choose a route: market-data, "Find your route".
+
 ## Run
 
 The server speaks MCP over stdio. Protocol goes to stdout and logs to stderr. Run either form
@@ -132,7 +138,7 @@ With MT5 running and logged in:
 
 ## Limits
 
-- The terminal must be running and logged in. If the PC sleeps or MT5 is closed, the fallback
-  is down. The skill then treats it like any other failed source.
+- The terminal must be running and logged in. If the PC sleeps or MT5 is closed, every tool
+  answers with an error and the skills move to TradingView.
 - The server reads only the terminal it attaches to, on whatever account that terminal has
   open.
