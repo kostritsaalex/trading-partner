@@ -39,8 +39,12 @@ answer per leg over the whole window counts as coverage, and he accepts the resi
    the exposure window: try the fallback once. Open the ForexFactory calendar
    (https://www.forexfactory.com/calendar, or its weekly export
    https://nfs.faireconomy.media/ff_calendar_thisweek.json) with any web tool you have, for
-   example the agent-reach skill. Its "High" impact (red) events for the leg's currency are the
-   ones that cap; convert their times to UTC. Name the source in CHECKED.
+   example the agent-reach skill. The export is a JSON list of events with `title`, `country` (the
+   currency code, for example `USD`), `date` (ISO 8601 with its UTC offset, US Eastern) and
+   `impact` (`High`, `Medium`, `Low`); measured 2026-12-18, 131 events. Its `High` (red) events
+   for the leg's currency are the ones that cap; convert their times to UTC. It covers the
+   current week only, so a window into next week is unchecked past Saturday. Name the source in
+   CHECKED.
 4. Neither source answered for a leg: rate normally, with no cap from the missing calendar
    (Alex, 2026-12-18), and write `(calendar not available)` after the score on the VERDICT line.
    In CHECKED, name both attempts and what came back; in AGAINST, one line: "High-impact releases
