@@ -36,8 +36,17 @@ class TimeBasis:
 
 UNRESOLVED = TimeBasis("unresolved", None, None, None, None)
 
-# Plan step 3 has not run yet (2026-12-18). Its result replaces this value.
-CURRENT = UNRESOLVED
+# Plan step 3, measured 2026-12-18 on Alex's terminal (TP-US0744 ticket folder,
+# step3-time-basis-0.0.1.md): 74 week-open EURUSD.sml H1 bars from 2025-07-21 open at
+# raw Monday 00:00, and the converted live tick was within 0.22 s of PC UTC. The
+# offset is measured from tick timestamps against PC UTC.
+CURRENT = TimeBasis(
+    kind="server",
+    server="OANDA_Global-Live-1",
+    earliest_anchor_open_utc=1753045200,  # 2025-07-21 00:00 raw = 2025-07-20 21:00 UTC
+    offset_hours=2,
+    offset_measured_at="2026-12-18T11:05:44Z",
+)
 
 
 def server_offset_for_raw(raw_epoch: int) -> int:

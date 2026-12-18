@@ -7,12 +7,12 @@ name = "mt5-quotes-mcp"
 version = "0.1.0"
 description = "Read-only MCP server: quotes and bars from Alex's running MetaTrader 5 terminal (TP-US0744)"
 requires-python = ">=3.11"
-# Versions are pinned in plan step 3 (TP-US0744), after checking PyPI.
+# Pinned in plan step 3 (TP-US0744, 2026-12-18): latest on PyPI, MetaTrader5 has Windows wheels only.
 dependencies = [
-    "mcp>=2",
-    "MetaTrader5; sys_platform == 'win32'",
+    "mcp==2.3.0",
+    "MetaTrader5==5.0.6231; sys_platform == 'win32'",
     # zoneinfo has no time zone database on Windows without it.
-    "tzdata; sys_platform == 'win32'",
+    "tzdata==2026.6; sys_platform == 'win32'",
 ]
 
 [project.optional-dependencies]

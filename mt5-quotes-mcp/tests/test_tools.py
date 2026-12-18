@@ -274,10 +274,6 @@ def test_utc_basis_returns_old_bars(mt5):
 
 # --- time basis ------------------------------------------------------------------
 
-def test_default_basis_is_unresolved():
-    assert timeconv.CURRENT.kind == "unresolved"
-
-
 @pytest.mark.parametrize("call", [
     lambda t: t.get_tick("EURUSD"),
     lambda t: t.get_bars("EURUSD", "H1"),
@@ -385,6 +381,29 @@ def test_bad_pattern(mt5):
 ])
 def test_monday_midnight_server_time_is_sunday_evening_utc(raw, expected):
     assert timeconv.server_to_utc(raw) == expected
+
+
+# Week-open EURUSD.sml H1 bars measured on OANDA_Global-Live-1 in plan step 3
+# (step3-time-basis-0.0.1.md, 2026-12-18), both sides of three US DST changes.
+@pytest.mark.parametrize("raw, expected", [
+    (utc(2025, 10, 27), utc(2025, 10, 26, 21)),
+    (utc(2025, 11, 3), utc(2025, 11, 2, 22)),
+    (utc(2026, 3, 2), utc(2026, 3, 1, 22)),
+    (utc(2026, 3, 9), utc(2026, 3, 8, 21)),
+    (utc(2026, 10, 26), utc(2026, 10, 25, 21)),
+    (utc(2026, 11, 2), utc(2026, 11, 1, 22)),
+])
+def test_measured_week_opens_convert_to_the_new_york_close(raw, expected):
+    assert timeconv.server_to_utc(raw) == expected
+
+
+def test_current_basis_is_the_step3_measurement():
+    basis = timeconv.CURRENT
+    assert basis.kind == "server"
+    assert basis.server == "OANDA_Global-Live-1"
+    assert basis.earliest_anchor_open_utc == utc(2025, 7, 20, 21)
+    assert timeconv.server_to_utc(utc(2025, 7, 21)) == basis.earliest_anchor_open_utc
+    assert basis.offset_hours == 2
 
 
 def test_process_list_matches_exact_path_case_insensitively():
