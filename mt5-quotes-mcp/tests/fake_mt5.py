@@ -4,6 +4,7 @@ Only the calls and constants the server may use exist here; anything else is an
 AttributeError, the same as a forbidden call would be in review.
 """
 
+import time
 from types import SimpleNamespace
 
 TIMEFRAME_M1 = 1
@@ -19,6 +20,12 @@ SYMBOL_TRADE_MODE_LONGONLY = 1
 SYMBOL_TRADE_MODE_SHORTONLY = 2
 SYMBOL_TRADE_MODE_CLOSEONLY = 3
 SYMBOL_TRADE_MODE_FULL = 4
+
+COPY_TICKS_ALL = -1
+TICK_FLAG_BID = 2
+TICK_FLAG_ASK = 4
+
+NO_IPC = (-10004, "No IPC connection")
 
 state = SimpleNamespace()
 
@@ -38,10 +45,17 @@ def reset():
             select=True, visible=True),
     }
     state.ticks = {}
+    state.history = {}
     state.rates = {}
     state.select_result = True
     state.tick_after_select = None
     state.symbols_get_result = None
+    # One IPC connection per process, as in MetaTrader5: shutdown() closes it for every
+    # thread (step 7). attached_now / attached_max count calls between initialize and
+    # shutdown; read_delay_s widens the window so overlapping calls show up.
+    state.attached_now = 0
+    state.attached_max = 0
+    state.read_delay_s = 0.0
 
 
 reset()
@@ -55,6 +69,8 @@ def initialize(*args, **kwargs):
     _record("initialize", *args, **kwargs)
     if state.initialize_result:
         state.initialized = True
+        state.attached_now += 1
+        state.attached_max = max(state.attached_max, state.attached_now)
     else:
         state.last_error = (-10003, "IPC initialize failed")
     return state.initialize_result
@@ -62,7 +78,17 @@ def initialize(*args, **kwargs):
 
 def shutdown():
     _record("shutdown")
+    if state.initialized:
+        state.attached_now -= 1
     state.initialized = False
+    return True
+
+
+def _connected():
+    """False, with last_error -10004, for a read after shutdown (measured in step 7)."""
+    if not state.initialized:
+        state.last_error = NO_IPC
+        return False
     return True
 
 
@@ -72,16 +98,23 @@ def last_error():
 
 def terminal_info():
     _record("terminal_info")
+    time.sleep(state.read_delay_s)
+    if not _connected():
+        return None
     return state.terminal
 
 
 def account_info():
     _record("account_info")
+    if not _connected():
+        return None
     return state.account
 
 
 def symbol_info(symbol):
     _record("symbol_info", symbol)
+    if not _connected():
+        return None
     info = state.symbols.get(symbol)
     if info is None:
         state.last_error = (-1, "Terminal: Call failed")
@@ -90,6 +123,8 @@ def symbol_info(symbol):
 
 def symbol_info_tick(symbol):
     _record("symbol_info_tick", symbol)
+    if not _connected():
+        return None
     tick = state.ticks.get(symbol)
     if tick is None:
         state.last_error = (-1, "Terminal: Call failed")
@@ -109,6 +144,8 @@ def symbol_select(symbol, enable):
 
 def symbols_get(group=None):
     _record("symbols_get", group=group)
+    if not _connected():
+        return None
     if state.symbols_get_result is None:
         state.last_error = (-1, "Terminal: Call failed")
     return state.symbols_get_result
@@ -116,6 +153,8 @@ def symbols_get(group=None):
 
 def copy_rates_from_pos(symbol, timeframe, start_pos, count):
     _record("copy_rates_from_pos", symbol, timeframe, start_pos, count)
+    if not _connected():
+        return None
     rates = state.rates.get((symbol, timeframe))
     if rates is None:
         state.last_error = (-1, "Terminal: Call failed")
@@ -123,9 +162,32 @@ def copy_rates_from_pos(symbol, timeframe, start_pos, count):
     return rates[-count:]
 
 
-def tick(time_s, bid=1.1, ask=1.10012, last=0.0):
-    """Build a tick the way MT5 returns it (raw epoch seconds and ms)."""
-    return SimpleNamespace(time=time_s, time_msc=time_s * 1000, bid=bid, ask=ask, last=last)
+def copy_ticks_range(symbol, date_from, date_to, flags):
+    """Rows of state.history[symbol] from date_from to date_to (raw epoch seconds).
+
+    No entry: no ticks in the range. An entry of None: the call failed.
+    """
+    _record("copy_ticks_range", symbol, date_from, date_to, flags)
+    if not _connected():
+        return None
+    rows = state.history.get(symbol, [])
+    if rows is None:
+        state.last_error = (-1, "Terminal: Call failed")
+        return None
+    return [r for r in rows if date_from * 1000 <= r["time_msc"] < (date_to + 1) * 1000]
+
+
+def tick(time_s, bid=1.1, ask=1.10012, last=0.0, flags=TICK_FLAG_BID | TICK_FLAG_ASK,
+         time_msc=None):
+    """Build a tick the way MT5 returns it (raw epoch seconds and ms, change flags)."""
+    msc = time_s * 1000 if time_msc is None else time_msc
+    return SimpleNamespace(time=msc // 1000, time_msc=msc, bid=bid, ask=ask, last=last,
+                           flags=flags)
+
+
+def tick_row(time_msc, bid, ask, flags):
+    """One copy_ticks_range row as a mapping, the way a NumPy record is read by name."""
+    return {"time_msc": time_msc, "bid": bid, "ask": ask, "flags": flags}
 
 
 def bar(time_s, price=1.1):

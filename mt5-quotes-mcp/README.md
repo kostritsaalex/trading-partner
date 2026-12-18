@@ -11,13 +11,13 @@ reach it and stay on TradingView. A remote transport is the follow-up story TP-U
 
 | Tool | Returns |
 | --- | --- |
-| `get_tick` | bid, ask, last, `spread_points`, `time_utc`, `age_seconds`, `stale` |
+| `get_tick` | bid, ask, last, `pair_verified`, `time_utc` and `age_seconds` of the older side, `bid_time_utc`, `ask_time_utc`, `tick_time_utc`, `spread_points` (verified pairs only), `stale` |
 | `get_bars` | M1 M5 M15 M30 H1 H4 D1, `count` 1..5000, oldest first, `time_utc` = bar open, closed bars only by default |
 | `get_symbol_info` | description, digits, point, contract size, trade mode, `session: "unknown"` |
 | `search_symbols` | broker symbols for an MT5 pattern such as `*500*`, at most 50 |
 | `status` | terminal connection, account server, both trade-allowed switches, build, time basis and offset |
 
-- **No trading.** The code has no order, position or history function, and
+- **No trading.** The code has no order, position or order/deal history function, and
   `tests/test_read_only.py` fails if one appears. It never logs in. It attaches to the
   terminal that is already running and calls `initialize` with the terminal path only, never
   with a login, password or server.
@@ -40,6 +40,20 @@ reach it and stay on TradingView. A remote transport is the follow-up story TP-U
   sync the second call is current (UK100 in step 5). A sparse series keeps failing
   (SPX_CFD.UK, 47.6 h behind its tick, both calls). With no tick at all, the bars come back
   unchecked with a `history_note`.
+- **Quote age (PR5-01):** the tick snapshot's time is the newest change of any field, and
+  OANDA moves Last, bid and ask in separate ticks (step 7: half the rows move only Last). So
+  `get_tick` reads the tick history for the hour before the snapshot and takes, per side, the
+  last change at or before it: the snapshot's own time only for a side the snapshot flags, else
+  the newest change strictly before it. Rows after the snapshot never count. `time_utc` and
+  `age_seconds` are the older side. When the history does not reach the snapshot or disagrees
+  with it, the server reads once more; if that fails, or a side did not change in the hour, the
+  answer has `pair_verified: false`, `pair_reason`, no `spread_points` and `time_utc` null.
+  `tick_time_utc` is the snapshot time and never proves a quote's age. A bid or ask of zero or
+  below, or ask below bid, is an error.
+- **Parallel calls:** MetaTrader5 keeps one connection per process, and `shutdown` closes it
+  for every thread. Calls in one server process take turns (one lock over attach, read and
+  shutdown), so ten parallel calls wait instead of failing (step 7: 18 of 20 failed without
+  it). Separate server processes each keep their own connection.
 - **Volume:** `tick_volume` counts ticks. Real volume is 0 for FX CFDs.
 - **Prices are broker CFD prices** (OANDA). Index CFDs differ from the cash index.
 
@@ -108,8 +122,8 @@ With MT5 running and logged in:
 1. `status`: `terminal_connected: true`, `account_server: "OANDA_Global-Live-1"`, and a
    `time_basis` that is not "unverified".
 2. `search_symbols` with `*EURUSD*`. On this account the broker symbol is `EURUSD.sml`.
-3. `get_tick` for `EURUSD.sml`. When the market is open, `time_utc` is within a minute of the
-   PC's UTC clock and `stale` is false.
+3. `get_tick` for `EURUSD.sml`. When the market is open, `pair_verified` is true, `time_utc`
+   is within a minute of the PC's UTC clock and `stale` is false.
 4. `get_bars` for `EURUSD.sml`, `H1`, `count` 3. The raw times on the MT5 chart are server
    time; `time_utc` is 2 h earlier in US winter and 3 h earlier in US summer.
 

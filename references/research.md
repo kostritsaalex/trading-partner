@@ -134,8 +134,12 @@ runs; cloud agents do not have it.
 - **Symbol.** MT5 uses the broker's names: `search_symbols` first (on Alex's account
   `EURUSD.sml`, `XAUUSD.sml`, `US500`, `US100`). Index CFD prices differ from the cash index; say
   so when you compare with an index level.
-- **Quote.** `get_tick` gives `bid`, `ask` and `time_utc`. A tick whose `time_utc` is inside the
-  style's age limit at verdict time is a verified quote, scalp included: the price form is "MT5
+- **Quote.** `get_tick` gives `bid`, `ask`, `pair_verified`, `bid_time_utc`, `ask_time_utc` and
+  `time_utc`, the older of the two side times. It counts only with `pair_verified: true` and
+  both side times present; false or absent (a server older than 0.1.1) leaves the price
+  unverified, the same as no quote. `tick_time_utc` is the latest change of any field (a new
+  Last can sit on older sides) and never proves age. A verified pair whose `time_utc` is inside
+  the style's age limit at verdict time is a verified quote, scalp included: the price form is "MT5
   fallback quote" in `SKILL.md` section 7. The style's limit decides, not the tool's `stale`
   flag (set after 10 minutes): an 11-minute tick still passes the swing limit. Name the flag in
   CHECKED when it is set.

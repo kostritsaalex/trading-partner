@@ -7,6 +7,7 @@ symbol_select only as (symbol, True).
 import json
 import os
 import subprocess
+import threading
 import time
 from contextlib import contextmanager
 
@@ -32,6 +33,15 @@ TRADE_MODES = {
 
 FIRST_TICK_WAIT_S = 2.0
 FIRST_TICK_POLL_S = 0.1
+
+# Change bits of a tick (MqlTick flags): which side a history row or the snapshot moved.
+TICK_FLAG_BID = mt5.TICK_FLAG_BID
+TICK_FLAG_ASK = mt5.TICK_FLAG_ASK
+
+# MetaTrader5 holds one IPC connection per process, and shutdown() closes it for every
+# thread. Step 7 (TP-US0744 plan 11.1): ten parallel calls in one server got 18 of 20
+# "No IPC connection". One call at a time per process; other processes are unaffected.
+_CONNECTION = threading.Lock()
 
 
 class ToolError(Exception):
@@ -76,20 +86,23 @@ def attached(mt5_path, list_pids):
 
     initialize() starts MT5 when none runs, so the process list is checked first.
     The residual window between that check and initialize() is accepted (Alex, D3 (a)).
+    The whole interval, from the first process check to shutdown(), holds _CONNECTION:
+    a parallel call in the same process waits instead of losing the connection.
     """
-    before = list_pids(mt5_path)
-    if not before:
-        raise ToolError("MT5 terminal is not running")
-    if not mt5.initialize(mt5_path):
-        raise mt5_failure("could not attach to the MT5 terminal")
-    try:
-        if list_pids(mt5_path) != before:
-            raise ToolError("MT5 changed processes during attach. The Python connection was "
-                            "closed. Check whether MT5 is still running.")
-        yield
-    finally:
-        # Closes the Python connection only; the terminal stays open.
-        mt5.shutdown()
+    with _CONNECTION:
+        before = list_pids(mt5_path)
+        if not before:
+            raise ToolError("MT5 terminal is not running")
+        if not mt5.initialize(mt5_path):
+            raise mt5_failure("could not attach to the MT5 terminal")
+        try:
+            if list_pids(mt5_path) != before:
+                raise ToolError("MT5 changed processes during attach. The Python connection "
+                                "was closed. Check whether MT5 is still running.")
+            yield
+        finally:
+            # Closes the Python connection only; the terminal stays open.
+            mt5.shutdown()
 
 
 def terminal_info():
@@ -136,6 +149,17 @@ def tick(symbol):
     if result is None or not result.time:
         raise mt5_failure(f"no tick from MT5 for {symbol}")
     return result
+
+
+def tick_history(symbol, from_s, to_s):
+    """Every tick row (bid/ask and last changes) from from_s to to_s, raw epoch seconds.
+
+    A time range has no row count, so the newest rows cannot be cut off (Grok, plan 0.0.15).
+    """
+    rows = mt5.copy_ticks_range(symbol, from_s, to_s, mt5.COPY_TICKS_ALL)
+    if rows is None:
+        raise mt5_failure(f"MT5 returned no tick history for {symbol}")
+    return rows
 
 
 def rates(symbol, timeframe_name, count):
