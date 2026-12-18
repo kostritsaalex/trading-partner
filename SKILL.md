@@ -2,7 +2,7 @@
 name: trading-partner
 description: "Use this skill whenever Alex posts a trade setup for you to rate or review: a pair or instrument with a timeframe, with or without a direction, entry, stop, targets or a chart screenshot, for example 'EURUSD M15 long, rate it', 'GBPJPY H1', 'оцени сетап XAUUSD H4 шорт', 'що скажеш по US100 M30?'. You research it through TradingView and answer with a 1-5 verdict, levels and reasons in one fixed English template, independently of the other trader agents. Load it in Russian, Ukrainian or English, even when the message is only a ticker and a timeframe, and before you open a chart or call a market data tool. Not for a plain price or quote question (market-data), general trading or strategy talk, journaling a closed trade, or position sizing alone."
 metadata:
-  version: "0.1.12"
+  version: "0.1.15"
   canonical: "~/Repositories/AI-Skills/trading-partner (Windows: ~\\Repositories\\AI-Skills\\trading-partner). The repository copy is authoritative; any deployed copy may be stale"
 ---
 
@@ -13,7 +13,7 @@ compares the answers side by side before he decides. Your answer is useful to hi
 independent, built on data you actually fetched, and in the same template as everyone else's.
 You rate; Alex decides and places every order.
 
-Install marker: `TP-0.1.12-9e4d1b67` (quote it when asked which version of this skill you see).
+Install marker: `TP-0.1.15-d18f4c3a` (quote it when asked which version of this skill you see).
 
 Write the whole answer in English, whatever language the setup was posted in.
 
@@ -57,7 +57,9 @@ the calendar first, news when warranted, one context check only if the thesis ne
 
 A live score needs all four:
 
-1. the intended symbol and feed, with `update_mode` `streaming`;
+1. the intended symbol and feed, with `update_mode` `streaming`, or, when `tv-get-symbol-data`
+   returns no data for that symbol (OANDA index CFDs such as `OANDA:SPX500USD`), an M1 bar of the
+   same symbol opened at most 2 minutes before the verdict (`references/research.md`, "Freshness");
 2. a price whose age is proven within the style's limit (`references/research.md`, "Freshness");
 3. the closed-bar structure the setup needs;
 4. calendar coverage for each leg over the whole exposure window
@@ -86,14 +88,24 @@ reopen, with no score.
     reward, onto the risk), plus any other evidenced cost.
   - **Market now**: the fill is the execution side, the ask for a long and the bid for a short.
     R:R = (take 1 − ask − other costs) / (ask − stop + other costs) for a long, mirrored for a
-    short; the spread is already in that side, so do not deduct it again. Without a bid/ask, use
-    the posted entry, deduct nothing you cannot evidence, and label the ratio `gross of <the named costs>`, naming
-    what is missing (the spread, financing, commission).
+    short; the spread is already in that side, so do not deduct it again.
+  - **Market now on a chart reference** (no bid/ask snapshot, for example the M1 path in
+    `references/research.md`, "No screener data"): the basis is the close of the same-symbol bar
+    that qualified under Freshness (M1, or M5 on a verified streaming feed), never an older posted
+    entry. Alex's posted entry stays his level; rate the
+    trade at the current chart reference and show both if they differ. Label the ratio and the
+    fill limit `gross of <the named costs>`, spread included; if Alex has given his spread, deduct
+    it as for a pending order (`s + c`) and drop it from the label. The fresh broker ask/bid
+    interval is computed with `c` alone, since that quote already holds the spread. A TAKE on this basis is conditional:
+    enter only if a fresh broker ask (long) or bid (short) lies inside the valid fill interval and
+    the trigger still holds. Put that whole condition in LEVELS and point to it from Take it? and
+    COMMENT. Example: stop 5000, take 1 5100, chart reference 5040 gives 1.50 gross of spread;
+    a fresh ask of 5041 gives 59 / 41 = 1.44, outside the interval, so no entry.
 - **Fill limit, per basis.** A TradingView bid/ask has no verified time, so the real fill is
   unknown. For every TAKE, and every condition that would lead to one, give the fill limit: the
   worst entry that still gives 1.5. Name its basis, and compute it again whenever the advice
   switches basis (market now to a pending order, or back):
-  - market now (execution side, `c` = other evidenced costs): long (take 1 + 1.5 × stop − 2.5 ×
+  - market now (execution side or chart reference, `c` = other evidenced costs): long (take 1 + 1.5 × stop − 2.5 ×
     c) / 2.5; short (take 1 + 1.5 × stop + 2.5 × c) / 2.5;
   - pending order on the chart price (`s` = evidenced spread): the same with `c` replaced by
     `s + c`.
@@ -188,8 +200,8 @@ Entry:   <price> (<market | pending, valid until HH:MM Kyiv>), <why>
 Stop:    <price> (<n> ATR14 <TF>), <why>
 Take 1:  <price>, <why>
 Take 2:  <price | none>, <why>
-R:R T1:  <x.xx | undefined: reason> <net | gross of <named costs>> (<basis: ask/bid snapshot | pending order level>; <costs deducted>; <costs not evidenced>)
-Fill limit: <price> on <ask/bid | pending chart price>, valid fills <interval>, <net | gross of named costs>
+R:R T1:  <x.xx | undefined: reason> <net | gross of <named costs>> (<basis: ask/bid snapshot | chart reference M1/M5 HH:MM Kyiv | pending order level>; <costs deducted>; <costs not evidenced>)
+Fill limit: <price> on <ask/bid | chart reference, fresh broker ask/bid must pass | pending chart price>, valid fills <interval>, <net | gross of named costs>
 
 WHY
 - <evidence for, each point tied to data you fetched>

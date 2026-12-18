@@ -160,6 +160,7 @@ All with Alex on 2026-12-17 unless noted.
    - The standing calendar-completeness line is normal risk in the 5 anchor (G11).
    - research.md uses `gross of <the named costs>` (N7).
 19. **From Sol's approval at `a899373` (0.1.12, follow-up):** the README and help validator command add `-NoProfile`, because a Windows profile changed relative path resolution (PR1-24); the example's H4 swing low opens at 12-16 22:00 Kyiv so that it is confirmed at the review time (PR1-20).
+20. **After the first live rating (0.1.13, 2026-12-18):** OANDA index CFDs return no screener data, so every US500 rating was UNRATED. An M1 bar of the same symbol opened at most 2 minutes before the verdict now proves the price age (Alex, 2026-12-18). After Sol's PR #3 review (0.1.14): a market-now chart-reference basis, labelled gross of spread, with any TAKE conditional on a fresh broker ask/bid inside the fill interval and the trigger (PR3-01); the M1 bar fetched last, CHECKED names its age and says update mode is unavailable, and only a symbol-specific "no data" opens the path (PR3-02). The Blind US500 M15 check with two agents waits for AC 12 (PR3-03). 0.1.15: a spread Alex gives is deducted on the chart basis, while the broker ask/bid interval uses `c` alone (PR3-04); the chart reference may be M5 on a verified streaming feed (PR3-05).
 
 ## Measurements
 
@@ -182,7 +183,7 @@ All with Alex on 2026-12-17 unless noted.
 ## Open items
 
 - AC 11: deploy on Windows, upload the ZIP, and read back the version and install marker from an agent in each target.
-- AC 12: a live check with two Buzz agents on a real setup.
+- AC 12: a live check with two Buzz agents on a real setup. Include a Blind US500 M15 prompt for both agents on the same marker (PR3-03): same-symbol M1 age, chart-reference basis, full cost label, pre-entry condition. Deterministic checks: synthetic long with the fresh ask moved from 5040 to 5041, and the M1 age moved from 120 to 121 s.
 - Trigger rates (`evals/triggers.md`) are not measured yet.
 - Verify which field `update_time` timestamps (PR1-01), for example against an independently timestamped update. Until then, scalps need Alex's broker quote.
 - The calendar coverage rule rests on one measurement for one leg; watch for legs that rarely list minor events.
