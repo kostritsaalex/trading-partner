@@ -160,6 +160,7 @@ All with Alex on 2026-12-17 unless noted.
    - The standing calendar-completeness line is normal risk in the 5 anchor (G11).
    - research.md uses `gross of <the named costs>` (N7).
 19. **From Sol's approval at `a899373` (0.1.12, follow-up):** the README and help validator command add `-NoProfile`, because a Windows profile changed relative path resolution (PR1-24); the example's H4 swing low opens at 12-16 22:00 Kyiv so that it is confirmed at the review time (PR1-20).
+20. **After the first live rating (0.1.13, 2026-12-18):** OANDA index CFDs return no screener data, so every US500 rating was UNRATED. An M1 bar of the same symbol opened at most 2 minutes before the verdict now proves a live feed; the ratio is gross of spread.
 
 ## Measurements
 

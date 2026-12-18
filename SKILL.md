@@ -2,7 +2,7 @@
 name: trading-partner
 description: "Use this skill whenever Alex posts a trade setup for you to rate or review: a pair or instrument with a timeframe, with or without a direction, entry, stop, targets or a chart screenshot, for example 'EURUSD M15 long, rate it', 'GBPJPY H1', 'оцени сетап XAUUSD H4 шорт', 'що скажеш по US100 M30?'. You research it through TradingView and answer with a 1-5 verdict, levels and reasons in one fixed English template, independently of the other trader agents. Load it in Russian, Ukrainian or English, even when the message is only a ticker and a timeframe, and before you open a chart or call a market data tool. Not for a plain price or quote question (market-data), general trading or strategy talk, journaling a closed trade, or position sizing alone."
 metadata:
-  version: "0.1.12"
+  version: "0.1.13"
   canonical: "~/Repositories/AI-Skills/trading-partner (Windows: ~\\Repositories\\AI-Skills\\trading-partner). The repository copy is authoritative; any deployed copy may be stale"
 ---
 
@@ -13,7 +13,7 @@ compares the answers side by side before he decides. Your answer is useful to hi
 independent, built on data you actually fetched, and in the same template as everyone else's.
 You rate; Alex decides and places every order.
 
-Install marker: `TP-0.1.12-9e4d1b67` (quote it when asked which version of this skill you see).
+Install marker: `TP-0.1.13-5b70e2d9` (quote it when asked which version of this skill you see).
 
 Write the whole answer in English, whatever language the setup was posted in.
 
@@ -57,7 +57,9 @@ the calendar first, news when warranted, one context check only if the thesis ne
 
 A live score needs all four:
 
-1. the intended symbol and feed, with `update_mode` `streaming`;
+1. the intended symbol and feed, with `update_mode` `streaming`, or, when `tv-get-symbol-data`
+   returns no data for that symbol (OANDA index CFDs such as `OANDA:SPX500USD`), an M1 bar of the
+   same symbol opened at most 2 minutes before the verdict (`references/research.md`, "Freshness");
 2. a price whose age is proven within the style's limit (`references/research.md`, "Freshness");
 3. the closed-bar structure the setup needs;
 4. calendar coverage for each leg over the whole exposure window
