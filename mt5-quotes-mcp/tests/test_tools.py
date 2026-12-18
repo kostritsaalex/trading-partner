@@ -286,8 +286,7 @@ def test_stale_history_is_an_error(mt5):
     assert result["error"] == (
         "MT5 bars for EURUSD are not up to date yet: the newest bar opens 2026-10-26 23:00 "
         "server time, the latest tick is at 2026-12-18 10:30 server time, 1259.5 h later. "
-        "Possible causes: old cached history (a call a few seconds later is usually current) "
-        "or a sparse series (keeps failing)")
+        "Possible causes: old cached history or a sparse series. Try again in a few seconds")
     assert result["diagnostic"] == {"newest_bar_raw_epoch": newest, "tick_raw_epoch": NOW}
     assert "bars" not in result
 

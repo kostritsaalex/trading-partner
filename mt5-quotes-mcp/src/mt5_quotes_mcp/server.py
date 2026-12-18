@@ -201,8 +201,8 @@ class Tools:
             raise ToolError(f"MT5 bars for {symbol} are not up to date yet: the newest bar opens "
                             f"{_server_text(newest_raw)}, the latest tick is at "
                             f"{_server_text(tick_raw)}, {lag_s / 3600:.1f} h later. "
-                            "Possible causes: old cached history (a call a few seconds later is "
-                            "usually current) or a sparse series (keeps failing)",
+                            "Possible causes: old cached history or a sparse series. "
+                            "Try again in a few seconds",
                             diagnostic={"newest_bar_raw_epoch": newest_raw,
                                         "tick_raw_epoch": tick_raw})
         return None
