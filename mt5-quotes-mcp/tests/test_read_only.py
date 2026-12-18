@@ -14,7 +14,8 @@ FIXTURE = ROOT / "tests" / "fixtures" / "forbidden_call.py"
 ALLOWED = {
     "initialize", "shutdown", "last_error", "terminal_info", "account_info",
     "symbol_info", "symbol_info_tick", "symbol_select", "symbols_get",
-    "copy_rates_from_pos",
+    "copy_rates_from_pos", "copy_ticks_range", "COPY_TICKS_ALL",
+    "TICK_FLAG_BID", "TICK_FLAG_ASK",
     "TIMEFRAME_M1", "TIMEFRAME_M5", "TIMEFRAME_M15", "TIMEFRAME_M30",
     "TIMEFRAME_H1", "TIMEFRAME_H4", "TIMEFRAME_D1",
     "SYMBOL_TRADE_MODE_DISABLED", "SYMBOL_TRADE_MODE_LONGONLY",

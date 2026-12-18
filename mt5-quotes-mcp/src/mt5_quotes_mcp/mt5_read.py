@@ -4,11 +4,12 @@ tests/test_read_only.py scans this file: no trading call, no credentials, and
 symbol_select only as (symbol, True).
 """
 
-import json
+import ctypes
 import os
-import subprocess
+import threading
 import time
 from contextlib import contextmanager
+from ctypes import wintypes
 
 import MetaTrader5 as mt5
 
@@ -33,6 +34,15 @@ TRADE_MODES = {
 FIRST_TICK_WAIT_S = 2.0
 FIRST_TICK_POLL_S = 0.1
 
+# Change bits of a tick (MqlTick flags): which side a history row or the snapshot moved.
+TICK_FLAG_BID = mt5.TICK_FLAG_BID
+TICK_FLAG_ASK = mt5.TICK_FLAG_ASK
+
+# MetaTrader5 holds one IPC connection per process, and shutdown() closes it for every
+# thread. Step 7 (TP-US0744 plan 11.1): ten parallel calls in one server got 18 of 20
+# "No IPC connection". One call at a time per process; other processes are unaffected.
+_CONNECTION = threading.Lock()
+
 
 class ToolError(Exception):
     """A failure the tool reports as {"error": ..., "mt5_last_error": ...}."""
@@ -52,22 +62,74 @@ def mt5_failure(message, **extra):
     return ToolError(message, mt5.last_error(), **extra)
 
 
-def running_terminal_pids(mt5_path, run=subprocess.run):
-    """PIDs of running terminal64.exe processes at exactly mt5_path (case-insensitive)."""
-    query = ("Get-CimInstance Win32_Process -Filter \"Name='terminal64.exe'\" | "
-             "Select-Object ProcessId,ExecutablePath | ConvertTo-Json -Compress")
+TERMINAL_EXE = "terminal64.exe"
+_SNAPPROCESS = 0x2
+_QUERY_LIMITED_INFORMATION = 0x1000
+_INVALID_HANDLE = ctypes.c_void_p(-1).value
+_ERROR_NO_MORE_FILES = 18
+
+
+class _ProcessEntry(ctypes.Structure):
+    _fields_ = [("dwSize", wintypes.DWORD), ("cntUsage", wintypes.DWORD),
+                ("th32ProcessID", wintypes.DWORD), ("th32DefaultHeapID", ctypes.c_size_t),
+                ("th32ModuleID", wintypes.DWORD), ("cntThreads", wintypes.DWORD),
+                ("th32ParentProcessID", wintypes.DWORD), ("pcPriClassBase", ctypes.c_long),
+                ("dwFlags", wintypes.DWORD), ("szExeFile", ctypes.c_wchar * 260)]
+
+
+def windows_processes(exe_name, kernel32=None):
+    """(pid, full path or None) of every running process named exe_name (case-insensitive).
+
+    Win32 through ctypes (Alex, plan 11.6): the PowerShell listing it replaces took most of
+    the ~1.6 s per call. A path that cannot be read (another user's process) is None. The
+    walk must end with ERROR_NO_MORE_FILES; any other end is a failed listing, never a
+    partial one (Sol W32-01). kernel32 is passed in by tests only.
+    """
+    if kernel32 is None:
+        kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        kernel32.CreateToolhelp32Snapshot.restype = wintypes.HANDLE
+        kernel32.OpenProcess.restype = wintypes.HANDLE
+    snapshot = kernel32.CreateToolhelp32Snapshot(_SNAPPROCESS, 0)
+    if snapshot in (None, _INVALID_HANDLE):
+        raise ToolError("could not read the Windows process list: "
+                        f"CreateToolhelp32Snapshot error {ctypes.get_last_error()}")
+    found = []
     try:
-        done = run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", query],
-                   capture_output=True, text=True, timeout=15, check=True)
-        found = json.loads(done.stdout) if done.stdout.strip() else []
-    except (OSError, subprocess.SubprocessError, ValueError) as error:
-        raise ToolError(f"could not read the Windows process list: {error}") from error
-    if isinstance(found, dict):
-        found = [found]
+        entry = _ProcessEntry()
+        entry.dwSize = ctypes.sizeof(_ProcessEntry)
+        more = kernel32.Process32FirstW(snapshot, ctypes.byref(entry))
+        while more:
+            if entry.szExeFile.lower() == exe_name.lower():
+                found.append((entry.th32ProcessID, _image_path(kernel32, entry.th32ProcessID)))
+            more = kernel32.Process32NextW(snapshot, ctypes.byref(entry))
+        ended_by = ctypes.get_last_error()
+        if ended_by != _ERROR_NO_MORE_FILES:
+            raise ToolError("could not read the Windows process list: "
+                            f"process walk ended with error {ended_by}")
+    finally:
+        kernel32.CloseHandle(snapshot)
+    return found
+
+
+def _image_path(kernel32, pid):
+    handle = kernel32.OpenProcess(_QUERY_LIMITED_INFORMATION, False, pid)
+    if not handle:
+        return None
+    try:
+        size = wintypes.DWORD(32768)
+        buffer = ctypes.create_unicode_buffer(size.value)
+        if not kernel32.QueryFullProcessImageNameW(handle, 0, buffer, ctypes.byref(size)):
+            return None
+        return buffer.value
+    finally:
+        kernel32.CloseHandle(handle)
+
+
+def running_terminal_pids(mt5_path, list_processes=windows_processes):
+    """PIDs of running terminal64.exe processes at exactly mt5_path (case-insensitive)."""
     wanted = os.path.normcase(os.path.abspath(mt5_path))
-    return {p["ProcessId"] for p in found
-            if p.get("ExecutablePath")
-            and os.path.normcase(os.path.abspath(p["ExecutablePath"])) == wanted}
+    return {pid for pid, path in list_processes(TERMINAL_EXE)
+            if path and os.path.normcase(os.path.abspath(path)) == wanted}
 
 
 @contextmanager
@@ -76,20 +138,23 @@ def attached(mt5_path, list_pids):
 
     initialize() starts MT5 when none runs, so the process list is checked first.
     The residual window between that check and initialize() is accepted (Alex, D3 (a)).
+    The whole interval, from the first process check to shutdown(), holds _CONNECTION:
+    a parallel call in the same process waits instead of losing the connection.
     """
-    before = list_pids(mt5_path)
-    if not before:
-        raise ToolError("MT5 terminal is not running")
-    if not mt5.initialize(mt5_path):
-        raise mt5_failure("could not attach to the MT5 terminal")
-    try:
-        if list_pids(mt5_path) != before:
-            raise ToolError("MT5 changed processes during attach. The Python connection was "
-                            "closed. Check whether MT5 is still running.")
-        yield
-    finally:
-        # Closes the Python connection only; the terminal stays open.
-        mt5.shutdown()
+    with _CONNECTION:
+        before = list_pids(mt5_path)
+        if not before:
+            raise ToolError("MT5 terminal is not running")
+        if not mt5.initialize(mt5_path):
+            raise mt5_failure("could not attach to the MT5 terminal")
+        try:
+            if list_pids(mt5_path) != before:
+                raise ToolError("MT5 changed processes during attach. The Python connection "
+                                "was closed. Check whether MT5 is still running.")
+            yield
+        finally:
+            # Closes the Python connection only; the terminal stays open.
+            mt5.shutdown()
 
 
 def terminal_info():
@@ -136,6 +201,17 @@ def tick(symbol):
     if result is None or not result.time:
         raise mt5_failure(f"no tick from MT5 for {symbol}")
     return result
+
+
+def tick_history(symbol, from_s, to_s):
+    """Every tick row (bid/ask and last changes) from from_s to to_s, raw epoch seconds.
+
+    A time range has no row count, so the newest rows cannot be cut off (Grok, plan 0.0.15).
+    """
+    rows = mt5.copy_ticks_range(symbol, from_s, to_s, mt5.COPY_TICKS_ALL)
+    if rows is None:
+        raise mt5_failure(f"MT5 returned no tick history for {symbol}")
+    return rows
 
 
 def rates(symbol, timeframe_name, count):

@@ -8,13 +8,17 @@ import os
 import sys
 import time
 
-from . import mt5_read, timeconv
+from . import mt5_read, quotepair, timeconv
 from .mt5_read import TIMEFRAMES, TRADE_MODES, ToolError
 
 log = logging.getLogger("mt5_quotes_mcp")
 
 FEED = "broker CFD"
 STALE_AFTER_S = 600
+# Tick history read for the side times: an hour before the snapshot (a quiet side older
+# than that is unverified) and 2 s after it, so the second holding the snapshot is whole.
+PAIR_LOOKBACK_S = 3600
+PAIR_LOOKAHEAD_S = 2
 MAX_BARS = 5000
 # A bar can trail the tick time when only the other side of the quote moves; the floor keeps a quiet
 # minute from failing M1..M30, and the stale cache seen in step 3 was weeks old.
@@ -30,6 +34,10 @@ TIME_BASIS_LABELS = {
 def _server_text(raw_epoch):
     """A raw MT5 epoch as MT5 server clock text; no UTC claim, so no basis is needed."""
     return time.strftime("%Y-%m-%d %H:%M", time.gmtime(raw_epoch)) + " server time"
+
+
+def _iso_ms(utc_epoch):
+    return None if utc_epoch is None else timeconv.iso_utc(utc_epoch, milliseconds=True)
 
 
 def _check_symbol(symbol):
@@ -117,24 +125,38 @@ class Tools:
                 account = self._connected_account()
                 info, added = self._symbol_ready(name, account)
                 try:
-                    tick = mt5_read.tick(name)
-                    time_utc = self._to_utc(tick.time_msc // 1000) + (tick.time_msc % 1000) / 1000
+                    tick, sides = self._read_quote(name, info.digits)
+                    tick_utc = self._utc_msc(tick.time_msc)
+                    bid_utc = ask_utc = None
+                    if sides.reason is None:
+                        bid_utc = self._utc_msc(sides.bid_msc)
+                        ask_utc = self._utc_msc(sides.ask_msc)
                 except ToolError as error:
                     if added:
                         error.extra["market_watch_added"] = True
                     raise
-                age_s = self.now() - time_utc
+                verified = sides.reason is None
+                # The pair is as old as its older side; tick_time_utc never proves age.
+                pair_utc = min(bid_utc, ask_utc) if verified else None
+                age_s = self.now() - (pair_utc if verified else tick_utc)
                 result = {
                     **self._labels(account, name),
                     "bid": tick.bid, "ask": tick.ask, "last": tick.last,
-                    "spread_points": (tick.ask - tick.bid) / info.point,
-                    "time_utc": timeconv.iso_utc(time_utc, milliseconds=True),
-                    "age_seconds": age_s,
+                    "pair_verified": verified,
+                    "time_utc": _iso_ms(pair_utc),
+                    "age_seconds": age_s if verified else None,
+                    "bid_time_utc": _iso_ms(bid_utc),
+                    "ask_time_utc": _iso_ms(ask_utc),
+                    "tick_time_utc": _iso_ms(tick_utc),
                     "stale": age_s > STALE_AFTER_S,
                     "trade_mode": TRADE_MODES.get(info.trade_mode, str(info.trade_mode)),
                     "market_watch_added": added,
                     **self._offset_metadata(),
                 }
+                if verified:
+                    result["spread_points"] = (tick.ask - tick.bid) / info.point
+                else:
+                    result["pair_reason"] = sides.reason
                 if result["stale"]:
                     result["session"] = "unknown"
                     result["note"] = (f"no quote for {int(age_s // 60)} minutes: market closed, "
@@ -142,6 +164,28 @@ class Tools:
                                       "not say which")
                 return result
         return self._respond(work)
+
+    @staticmethod
+    def _read_quote(symbol, digits):
+        """Snapshot and side times (plan 11.3); one re-read when the reason may clear."""
+        tick, sides = Tools._read_quote_once(symbol, digits)
+        if sides.retry:
+            tick, sides = Tools._read_quote_once(symbol, digits)
+        return tick, sides
+
+    @staticmethod
+    def _read_quote_once(symbol, digits):
+        tick = mt5_read.tick(symbol)
+        if tick.bid <= 0 or tick.ask <= 0 or tick.ask < tick.bid:
+            raise ToolError(f"MT5 has no valid bid/ask for {symbol}", bid=tick.bid, ask=tick.ask)
+        t_s = int(tick.time_msc) // 1000
+        rows = mt5_read.tick_history(symbol, t_s - PAIR_LOOKBACK_S, t_s + PAIR_LOOKAHEAD_S)
+        return tick, quotepair.side_times(tick, rows, mt5_read.TICK_FLAG_BID,
+                                          mt5_read.TICK_FLAG_ASK, digits)
+
+    def _utc_msc(self, raw_msc):
+        raw_msc = int(raw_msc)
+        return self._to_utc(raw_msc // 1000) + (raw_msc % 1000) / 1000
 
     def get_bars(self, symbol, timeframe, count=300, closed_only=True):
         def work():
@@ -288,11 +332,11 @@ def build_app(tools):
     # mcp 2.x renamed FastMCP to MCPServer (SDK migration guide, "FastMCP renamed to MCPServer").
     from mcp.server.mcpserver import MCPServer
 
-    app = MCPServer("mt5-quotes", version="0.1.0")
+    app = MCPServer("mt5-quotes", version="0.1.1")
 
     @app.tool()
     def get_tick(symbol: str) -> dict:
-        """Latest bid, ask and last for an exact broker symbol, with UTC time and age."""
+        """Latest bid and ask of an exact broker symbol; time_utc is the older side, valid only with pair_verified true."""
         return tools.get_tick(symbol)
 
     @app.tool()
