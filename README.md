@@ -195,8 +195,7 @@ All with Alex on 2026-12-17 unless noted.
 - market-data still says the gateway answers calendar and news questions; trading-partner overrides it for ratings. Align market-data in its own repository if Alex wants the rule everywhere.
 - Watch the OAuth drop rate after deploy without calendar calls (decision 22).
 
-- AC 11: deploy on Windows, upload the ZIP, and read back the version and install marker from an agent in each target.
-- AC 12: a live check with two Buzz agents on a real setup. Include a Blind US500 M15 prompt for both agents on the same marker (PR3-03): same-symbol M1 age, chart-reference basis, full cost label, pre-entry condition. Deterministic checks: synthetic long with the fresh ask moved from 5040 to 5041, and the M1 age moved from 120 to 121 s.
+- TP-US0735 closed 2026-12-19 (Alex). The `~\.claude\skills` junction was never confirmed by a Claude Code answer. AC 12's live part was checked by Alex himself, so this repository has no recorded scored live run.
 - Trigger rates (`evals/triggers.md`) are not measured yet.
 - Verify which field `update_time` timestamps (PR1-01), for example against an independently timestamped update. Until then, scalps need Alex's broker quote.
 - The calendar coverage rule rests on one measurement for one leg; watch for legs that rarely list minor events.
