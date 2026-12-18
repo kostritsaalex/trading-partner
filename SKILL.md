@@ -1,8 +1,8 @@
 ---
 name: trading-partner
-description: "Use this skill whenever Alex posts a trade setup for you to rate or review: a pair or instrument with a timeframe, with or without a direction, entry, stop, targets or a chart screenshot, for example 'EURUSD M15 long, rate it', 'GBPJPY H1', 'оцени сетап XAUUSD H4 шорт', 'що скажеш по US100 M30?'. You research it through TradingView and answer with a 1-5 verdict, levels and reasons in one fixed English template, independently of the other trader agents. Load it in Russian, Ukrainian or English, even when the message is only a ticker and a timeframe, and before you open a chart or call a market data tool. Not for a plain price or quote question (market-data), general trading or strategy talk, journaling a closed trade, or position sizing alone."
+description: "Use this skill whenever Alex posts a trade setup for you to rate or review: a pair or instrument with a timeframe, with or without a direction, entry, stop, targets or a chart screenshot, for example 'EURUSD M15 long, rate it', 'GBPJPY H1', 'оцени сетап XAUUSD H4 шорт', 'що скажеш по US100 M30?'. You research it with Alex's market data (his MT5 terminal first, then TradingView) and answer with a 1-5 verdict, levels and reasons in one fixed English template, independently of the other trader agents. Load it in Russian, Ukrainian or English, even when the message is only a ticker and a timeframe, and before you open a chart or call a market data tool. Not for a plain price or quote question (market-data), general trading or strategy talk, journaling a closed trade, or position sizing alone."
 metadata:
-  version: "0.1.22"
+  version: "0.1.23"
   canonical: "~/Repositories/AI-Skills/trading-partner (Windows: ~\\Repositories\\AI-Skills\\trading-partner). The repository copy is authoritative; any deployed copy may be stale"
 ---
 
@@ -13,7 +13,7 @@ compares the answers side by side before he decides. Your answer is useful to hi
 independent, built on data you actually fetched, and in the same template as everyone else's.
 You rate; Alex decides and places every order.
 
-Install marker: `TP-0.1.22-dbae0e2c` (quote it when asked which version of this skill you see).
+Install marker: `TP-0.1.23-7d2e4b91` (quote it when asked which version of this skill you see).
 
 Write the whole answer in English, whatever language the setup was posted in.
 
@@ -45,23 +45,26 @@ Alex less than six honest views that disagree.
 
 ## 3. Research
 
-Load the **market-data** skill first: it says how to reach TradingView from your harness, which
-symbol and feed to use, how to name the source, how to show Kyiv time, and what to do with a
-delayed feed or a failed call. Follow it; this skill does not repeat it. One exception (Alex,
-2026-12-18): TradingView serves quotes and bars only. The calendar comes from ForexFactory and
-unscheduled news from a web source, not from TradingView (`references/research.md`).
+Load the **market-data** skill first: it says how to reach mt5-quotes and TradingView from your
+harness, which symbol and feed to use, how to name the source and how to show Kyiv time. Follow
+it; this skill does not repeat it. Three exceptions, all in `references/research.md`: this skill
+decides when a rating moves from MT5 to TradingView and where that is said ("Quote and bar
+source"); TradingView serves quotes and bars only, and the calendar comes from ForexFactory and
+unscheduled news from a web source (Alex, 2026-12-18).
 
 Then read `references/research.md` and work through it in its order: the traded instrument and
 the calendar first, news when warranted, one context check only if the thesis needs it. Budget
-5 to 10 minutes and roughly 10 to 15 tool calls; six or seven agents share one TradingView limit.
+5 to 10 minutes and roughly 10 to 15 tool calls. Each agent has its own mt5-quotes process; six or
+seven agents share one TradingView limit, so keep TradingView calls few.
 
 ## 4. Eligibility before any score
 
 A live score needs all four:
 
-1. the intended symbol and feed, with `update_mode` `streaming`, or, when `tv-get-symbol-data`
-   returns no data for that symbol (OANDA index CFDs such as `OANDA:SPX500USD`), an M1 bar of the
-   same symbol opened at most 2 minutes before the verdict (`references/research.md`, "Freshness");
+1. the intended symbol and feed: on MT5 a verified pair (`pair_verified: true`, both side
+   times); on TradingView `update_mode` `streaming`, or, when `tv-get-symbol-data` returns no
+   data for that symbol (OANDA index CFDs such as `OANDA:SPX500USD`), an M1 bar of the same
+   symbol opened at most 2 minutes before the verdict (`references/research.md`, "Freshness");
 2. a price whose age is proven within the style's limit (`references/research.md`, "Freshness");
 3. the closed-bar structure the setup needs;
 4. a calendar attempt for each leg (each currency) over the whole exposure window, from
@@ -75,16 +78,11 @@ setup normally, keep every cap from a high-impact event you do know of, name the
 CHECKED, and write `(calendar not available)` on the VERDICT line (section 7, "Verdict forms").
 Missing coverage alone never caps and never makes a setup UNRATED.
 
-**MT5 fallback (TP-US0744).** When TradingView answers the traded symbol with an auth failure, a
-quota failure or no data, try the mt5-quotes tools before UNRATED, if your harness has them
-(`references/research.md`, "MT5 fallback"). An MT5 quote of the broker symbol with
-`pair_verified: true`, both side times and a fresh `time_utc` then stands in for items 1 and 2,
-and MT5 closed bars for item 3 (M1 to D1). `pair_verified` false or absent (an older server)
-leaves the price unverified. Name the TradingView failure in
-CHECKED either way.
+**Source (TP-US0747).** MT5 first, TradingView second. When a rating moves to TradingView, what
+moves with it and where that is said: `references/research.md`, "Quote and bar source".
 
 If any other essential is still missing (unproven price age, wrong or delayed feed, a failed call
-with no MT5 answer, no closed bars), the verdict is **UNRATED** with no score anywhere in the
+on both sources, no closed bars), the verdict is **UNRATED** with no score anywhere in the
 answer (no n/5, no candidate or "would be" score). Fetched prices, times and clearly conditional
 levels and R:R stay. Name the exact gap, keep the template, and mark any levels as conditional. Missing
 optional context (DXY, VIX, a related pair) does not block a score. Market closed: the bars fail
@@ -106,9 +104,12 @@ reopen, with no score.
     reward, onto the risk), plus any other evidenced cost.
   - **Market now**: the fill is the execution side, the ask for a long and the bid for a short.
     R:R = (take 1 − ask − other costs) / (ask − stop + other costs) for a long, mirrored for a
-    short; the spread is already in that side, so do not deduct it again.
-  - **Market now on a chart reference** (no bid/ask snapshot, for example the M1 path in
-    `references/research.md`, "No screener data"): the basis is the close of the same-symbol bar
+    short; the spread is already in that side, so do not deduct it again. On MT5 this side is
+    the verified tick's ask or bid inside the age limit, with its time (OANDA's price; a small
+    deviation from Alex's own fill is accepted). On TradingView it is the snapshot, time not
+    verified.
+  - **Market now on a chart reference** (TradingView with no bid/ask snapshot, for example the M1
+    path in `references/research.md`, "No screener data"): the basis is the close of the same-symbol bar
     that qualified under Freshness (M1, or M5 on a verified streaming feed), never an older posted
     entry. Alex's posted entry stays his level; rate the
     trade at the current chart reference and show both if they differ. Label the ratio and the
@@ -119,8 +120,8 @@ reopen, with no score.
     the trigger still holds. Put that whole condition in LEVELS and point to it from Take it? and
     COMMENT. Example: stop 5000, take 1 5100, chart reference 5040 gives 1.50 gross of spread;
     a fresh ask of 5041 gives 59 / 41 = 1.44, outside the interval, so no entry.
-- **Fill limit, per basis.** A TradingView bid/ask has no verified time, so the real fill is
-  unknown. For every TAKE, and every condition that would lead to one, give the fill limit: the
+- **Fill limit, per basis.** A TradingView bid/ask has no verified time, and a verified MT5
+  tick still ages before Alex acts, so the real fill is unknown. For every TAKE, and every condition that would lead to one, give the fill limit: the
   worst entry that still gives 1.5. Name its basis, and compute it again whenever the advice
   switches basis (market now to a pending order, or back):
   - market now (execution side or chart reference, `c` = other evidenced costs): long (take 1 + 1.5 × stop − 2.5 ×
@@ -218,7 +219,7 @@ Entry:   <price> (<market | pending, valid until HH:MM Kyiv>), <why>
 Stop:    <price> (<n> ATR14 <TF>), <why>
 Take 1:  <price>, <why>
 Take 2:  <price | none>, <why>
-R:R T1:  <x.xx | undefined: reason> <net | gross of <named costs>> (<basis: ask/bid snapshot | chart reference M1/M5 HH:MM Kyiv | pending order level>; <costs deducted>; <costs not evidenced>)
+R:R T1:  <x.xx | undefined: reason> <net | gross of <named costs>> (<basis: MT5 ask/bid HH:MM:SS Kyiv | TV ask/bid snapshot | chart reference M1/M5 HH:MM Kyiv | pending order level>; <costs deducted>; <costs not evidenced>)
 Fill limit: <price> on <ask/bid | chart reference, fresh broker ask/bid must pass | pending chart price>, valid fills <interval>, <net | gross of named costs>
 
 WHY
@@ -228,7 +229,8 @@ AGAINST
 - <evidence against, each point tied to data you fetched>
 
 CHECKED
-- <tool and symbol>: <what came back>, retrieved <HH:MM:SS> Kyiv, <update_mode>
+- <only after a switch to TradingView: MT5 <tool>: <what failed>, so TradingView>
+- <MT5 price source: | TV price source:> <tool>, <symbol>< via tradingview-sbox on TradingView>: <what came back>, retrieved <HH:MM:SS> Kyiv<, update_mode on TradingView>
 - <calendar, one line per leg: currency, UTC window, the ForexFactory source and the week it holds, its High events in the window or "no High event"; for a gap, the unchecked UTC segment and what each attempt returned>
 
 INVALIDATION
@@ -241,15 +243,28 @@ COMMENT
 `net` only when every applicable cost is inside the ratio; otherwise `gross of <the named costs>`,
 even when the spread is inside the ask or bid.
 
+**Source lines.** The Price line's source and every CHECKED line that reports a quote or bars
+start with `MT5 price source:` or `TV price source:`, the prefixes market-data uses. A quote Alex
+supplies is `Alex's quote:` and takes neither prefix. Calendar and news lines keep their own form.
+
 **Price forms.**
-- Bar reference (swing and intraday): `<close> at review (<symbol>, bar reference <M1 | M5>
-  opened <HH:MM> Kyiv, age at most <n> min, limit <15 | 5> min)`. Add the snapshot when you have
-  it: `; bid/ask snapshot <bid>/<ask>, time not verified`.
-- Verified quote (scalp): `<bid>/<ask> at review (<source>, quoted <HH:MM:SS> Kyiv, spread <n>)`.
-- MT5 fallback quote: `<bid>/<ask> at review (MT5 broker CFD feed, <account server>, <broker
-  symbol>, fallback, quoted <HH:MM:SS> Kyiv, spread <ask − bid in price>)`. The spread cost is
-  ask minus bid in price; `spread_points` is never deducted as a price.
-- No proven age: `<price> at review (<symbol>, age unproven)`, and the verdict is UNRATED.
+- MT5 quote (every style): `<bid>/<ask> at review (MT5 price source: <broker symbol>, <account
+  server>, broker CFD feed; quoted <HH:MM:SS> Kyiv, age <n> s, limit <15 min | 5 min | at the
+  decision>; spread <ask − bid in price>)`. `spread_points` is never deducted as a price.
+- TradingView bar reference (swing and intraday): `<close> at review (TV price source: <symbol>
+  via tradingview-sbox, bar reference <M1 | M5> opened <HH:MM> Kyiv, age at most <n> min, limit
+  <15 | 5> min)`. Add the snapshot when you have it: `; bid/ask snapshot <bid>/<ask>, time not
+  verified`.
+- Alex's quote (scalp): `<bid>/<ask> at review (Alex's quote: <his source>, quoted <HH:MM:SS>
+  Kyiv, spread <n>)`.
+- No proven age: `<price> at review (<MT5 price source: | TV price source:> <symbol>, age
+  unproven)`, and the verdict is UNRATED.
+- After a switch to TradingView (`references/research.md`, "Quote and bar source"), the Price
+  parenthesis ends with `; after MT5 <tool> failed: <short reason>`, for example `; after MT5
+  get_tick failed: terminal not running` or `; after MT5 get_tick failed: quote 7 min old, limit
+  5 min`. The first CHECKED line gives the MT5 step: the error as it came back, `pair not
+  verified (<pair_reason>)` with no minute count, or `quote <n> min old, limit <m> min`. Apart
+  from that Price ending, nothing about the switch goes above `VERDICT:`. A harness with no route to MT5 says nothing about it.
 
 **Verdict forms.**
 - One rated idea, or Blind with a clear side: `VERDICT: <n>/5 · <LABEL>`.

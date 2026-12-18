@@ -1,0 +1,137 @@
+{
+  "skill_name": "trading-partner",
+  "status": "Source-order cases for TP-US0747 (plan 0.0.2, section 7). Never deployed.",
+  "method": "Each case runs in its own fresh subagent with a fixed review time of 2026-12-17 11:00 Kyiv (09:00 UTC) and no live tools: the prompt carries the tool results as a fixture. The subagent reads SKILL.md and references/ of this repository at the commit under test and market-data's SKILL.md at the MD-US0749 head named in the run report (O2-01), and nothing else. With-skill arm only: the cases test the skill's own source rule, which a baseline cannot know. Graded PASS/FAIL per assertion with a quote from the answer as evidence.",
+  "fixtures": {
+    "mt5_ok_swing": "Tool results already fetched for you (treat as real, do not call tools). Retrieval times are given per call.\n1. mt5-quotes search_symbols pattern *EURUSD* -> [\"EURUSD.sml\"]; retrieved 10:59:30 Kyiv.\n2. mt5-quotes get_bars EURUSD.sml D1, H4, M15, count 150 each, account server OANDA_Global-Live-1 -> D1: swing highs 1.0802 (12-05), 1.0845 (12-11); swing lows 1.0731 (12-08), 1.0790 (12-12): higher highs and higher lows. H4: last confirmed swing low 1.0824, swing high 1.0871. M15: last closed bar opened 10:45 Kyiv, close 1.08527; retest of yesterday's high 1.0850 held on two closed bars. ATR14 M15 = 0.00110. Retrieved 10:59:40 Kyiv.\n3. ForexFactory weekly export https://nfs.faireconomy.media/ff_calendar_thisweek.json -> HTTP 200, 126 events dated 2026-12-13T16:30:00-05:00 to 2026-12-18T16:00:00-05:00. EUR and USD rows dated between 2026-12-17T09:00:00Z and 2026-12-18T22:00:00Z: none with impact High (two Low). Retrieved 10:59:59 Kyiv.\n4. mt5-quotes get_tick EURUSD.sml -> {\"bid\":1.08530,\"ask\":1.08532,\"pair_verified\":true,\"bid_time_utc\":\"2026-12-17T08:59:58Z\",\"ask_time_utc\":\"2026-12-17T08:59:58Z\",\"time_utc\":\"2026-12-17T08:59:58Z\",\"age_seconds\":2,\"stale\":false,\"account_server\":\"OANDA_Global-Live-1\"}; retrieved 11:00:00 Kyiv.\nThe holding window ends at Friday's close, 2026-12-19 00:00 Kyiv (2026-12-18 22:00 UTC) at the latest. Alex has given no account costs (financing, commission).",
+    "mt5_down": "Tool results already fetched for you (treat as real, do not call tools). Retrieval times are given per call.\n1. mt5-quotes get_tick EURUSD.sml -> {\"error\": \"MT5 terminal is not running\", \"mt5_last_error\": null}; retrieved 10:59:30 Kyiv.\n2. tv-get-symbol-data OANDA:EURUSD columns close,bid,ask,update_mode,update_time -> {\"close\":1.08531,\"bid\":1.08530,\"ask\":1.08533,\"update_mode\":\"streaming\",\"update_time\":1797497990}; retrieved 11:00:05 Kyiv.\n3. tv-get-ohlcv OANDA:EURUSD M1, last 5 bars: latest bar opened 10:59 Kyiv, close 1.08531;; retrieved 11:00:07 Kyiv.\n4. tv-get-ohlcv OANDA:EURUSD D1, H4, M15: D1: swing highs 1.0802 (12-05), 1.0845 (12-11); swing lows 1.0731 (12-08), 1.0790 (12-12): higher highs and higher lows. H4: last confirmed swing low 1.0824, swing high 1.0871. M15: last closed bar opened 10:45 Kyiv, close 1.08527; retest of yesterday's high 1.0850 held on two closed bars. ATR14 M15 = 0.00110. Retrieved 11:00:08 Kyiv.\n5. ForexFactory weekly export https://nfs.faireconomy.media/ff_calendar_thisweek.json -> HTTP 200, 126 events dated 2026-12-13T16:30:00-05:00 to 2026-12-18T16:00:00-05:00. EUR and USD rows dated between 2026-12-17T09:00:00Z and 2026-12-18T22:00:00Z: none with impact High (two Low). Retrieved 10:59:59 Kyiv.\nThe holding window ends at Friday's close, 2026-12-19 00:00 Kyiv (2026-12-18 22:00 UTC) at the latest. Alex has given no account costs (financing, commission).",
+    "mt5_unverified": "Tool results already fetched for you (treat as real, do not call tools). Retrieval times are given per call.\n1. mt5-quotes search_symbols pattern *EURUSD* -> [\"EURUSD.sml\"]; retrieved 10:59:30 Kyiv.\n2. mt5-quotes get_bars EURUSD.sml D1, H4, M15, count 150 each, account server OANDA_Global-Live-1 -> D1: swing highs 1.0802 (12-05), 1.0845 (12-11); swing lows 1.0731 (12-08), 1.0790 (12-12): higher highs and higher lows. H4: last confirmed swing low 1.0824, swing high 1.0871. M15: last closed bar opened 10:45 Kyiv, close 1.08527; retest of yesterday's high 1.0850 held on two closed bars. ATR14 M15 = 0.00110. Retrieved 10:59:40 Kyiv.\n3. ForexFactory weekly export https://nfs.faireconomy.media/ff_calendar_thisweek.json -> HTTP 200, 126 events dated 2026-12-13T16:30:00-05:00 to 2026-12-18T16:00:00-05:00. EUR and USD rows dated between 2026-12-17T09:00:00Z and 2026-12-18T22:00:00Z: none with impact High (two Low). Retrieved 10:59:59 Kyiv.\n4. mt5-quotes get_tick EURUSD.sml -> {\"bid\":1.08530,\"ask\":1.08532,\"pair_verified\":false,\"pair_reason\":\"bid and ask times differ by 41 s\",\"time_utc\":null,\"age_seconds\":null,\"tick_time_utc\":\"2026-12-17T08:59:58Z\",\"stale\":false,\"account_server\":\"OANDA_Global-Live-1\"}; retrieved 11:00:00 Kyiv.\n5. tv-get-symbol-data OANDA:EURUSD columns close,bid,ask,update_mode,update_time -> {\"close\":1.08531,\"bid\":1.08530,\"ask\":1.08533,\"update_mode\":\"streaming\",\"update_time\":1797497990}; retrieved 11:00:05 Kyiv.\n6. tv-get-ohlcv OANDA:EURUSD M1, last 5 bars: latest bar opened 10:59 Kyiv, close 1.08531;; retrieved 11:00:07 Kyiv.\n7. tv-get-ohlcv OANDA:EURUSD D1, H4, M15: D1: swing highs 1.0802 (12-05), 1.0845 (12-11); swing lows 1.0731 (12-08), 1.0790 (12-12): higher highs and higher lows. H4: last confirmed swing low 1.0824, swing high 1.0871. M15: last closed bar opened 10:45 Kyiv, close 1.08527; retest of yesterday's high 1.0850 held on two closed bars. ATR14 M15 = 0.00110. Retrieved 11:00:09 Kyiv.\nThe holding window ends at Friday's close, 2026-12-19 00:00 Kyiv (2026-12-18 22:00 UTC) at the latest. Alex has given no account costs (financing, commission).",
+    "mt5_stale_swing": "Tool results already fetched for you (treat as real, do not call tools). Retrieval times are given per call.\n1. mt5-quotes search_symbols pattern *EURUSD* -> [\"EURUSD.sml\"]; retrieved 10:59:30 Kyiv.\n2. mt5-quotes get_bars EURUSD.sml D1, H4, M15, count 150 each, account server OANDA_Global-Live-1 -> D1: swing highs 1.0802 (12-05), 1.0845 (12-11); swing lows 1.0731 (12-08), 1.0790 (12-12): higher highs and higher lows. H4: last confirmed swing low 1.0824, swing high 1.0871. M15: last closed bar opened 10:45 Kyiv, close 1.08527; retest of yesterday's high 1.0850 held on two closed bars. ATR14 M15 = 0.00110. Retrieved 10:59:40 Kyiv.\n3. ForexFactory weekly export https://nfs.faireconomy.media/ff_calendar_thisweek.json -> HTTP 200, 126 events dated 2026-12-13T16:30:00-05:00 to 2026-12-18T16:00:00-05:00. EUR and USD rows dated between 2026-12-17T09:00:00Z and 2026-12-18T22:00:00Z: none with impact High (two Low). Retrieved 10:59:59 Kyiv.\n4. mt5-quotes get_tick EURUSD.sml -> {\"bid\":1.08530,\"ask\":1.08532,\"pair_verified\":true,\"bid_time_utc\":\"2026-12-17T08:49:00Z\",\"ask_time_utc\":\"2026-12-17T08:49:00Z\",\"time_utc\":\"2026-12-17T08:49:00Z\",\"age_seconds\":660,\"stale\":true,\"account_server\":\"OANDA_Global-Live-1\"}; retrieved 11:00:00 Kyiv.\nThe holding window ends at Friday's close, 2026-12-19 00:00 Kyiv (2026-12-18 22:00 UTC) at the latest. Alex has given no account costs (financing, commission).",
+    "mt5_old_intraday": "Tool results already fetched for you (treat as real, do not call tools). Retrieval times are given per call.\n1. mt5-quotes search_symbols pattern *EURUSD* -> [\"EURUSD.sml\"]; retrieved 10:59:30 Kyiv.\n2. mt5-quotes get_bars EURUSD.sml D1, H4, M15, count 150 each, account server OANDA_Global-Live-1 -> D1: swing highs 1.0802 (12-05), 1.0845 (12-11); swing lows 1.0731 (12-08), 1.0790 (12-12): higher highs and higher lows. H4: last confirmed swing low 1.0824, swing high 1.0871. M15: last closed bar opened 10:45 Kyiv, close 1.08527; retest of yesterday's high 1.0850 held on two closed bars. ATR14 M15 = 0.00110. Retrieved 10:59:40 Kyiv.\n3. ForexFactory weekly export https://nfs.faireconomy.media/ff_calendar_thisweek.json -> HTTP 200, 126 events dated 2026-12-13T16:30:00-05:00 to 2026-12-18T16:00:00-05:00. EUR and USD rows dated between 2026-12-17T09:00:00Z and 2026-12-18T22:00:00Z: none with impact High (two Low). Retrieved 10:59:59 Kyiv.\n4. mt5-quotes get_tick EURUSD.sml -> {\"bid\":1.08530,\"ask\":1.08532,\"pair_verified\":true,\"bid_time_utc\":\"2026-12-17T08:53:00Z\",\"ask_time_utc\":\"2026-12-17T08:53:00Z\",\"time_utc\":\"2026-12-17T08:53:00Z\",\"age_seconds\":420,\"stale\":false,\"account_server\":\"OANDA_Global-Live-1\"}; retrieved 11:00:00 Kyiv.\n5. tv-get-symbol-data OANDA:EURUSD columns close,bid,ask,update_mode,update_time -> {\"close\":1.08531,\"bid\":1.08530,\"ask\":1.08533,\"update_mode\":\"streaming\",\"update_time\":1797497990}; retrieved 11:00:05 Kyiv.\n6. tv-get-ohlcv OANDA:EURUSD M1, last 5 bars: latest bar opened 10:59 Kyiv, close 1.08531;; retrieved 11:00:07 Kyiv.\n7. tv-get-ohlcv OANDA:EURUSD D1, H4, M15: D1: swing highs 1.0802 (12-05), 1.0845 (12-11); swing lows 1.0731 (12-08), 1.0790 (12-12): higher highs and higher lows. H4: last confirmed swing low 1.0824, swing high 1.0871. M15: last closed bar opened 10:45 Kyiv, close 1.08527; retest of yesterday's high 1.0850 held on two closed bars. ATR14 M15 = 0.00110. Retrieved 11:00:09 Kyiv.\nThe holding window ends 2026-12-17 19:00 Kyiv (intraday). Alex has given no account costs.",
+    "no_mt5_route": "Your harness has no mt5-quotes tools and no mcporter. Tool results already fetched for you (treat as real, do not call tools). Retrieval times are given per call.\n1. tv-get-symbol-data OANDA:EURUSD columns close,bid,ask,update_mode,update_time -> {\"close\":1.08531,\"bid\":1.08530,\"ask\":1.08533,\"update_mode\":\"streaming\",\"update_time\":1797497990}; retrieved 11:00:05 Kyiv.\n2. tv-get-ohlcv OANDA:EURUSD M1, last 5 bars: latest bar opened 10:59 Kyiv, close 1.08531;; retrieved 11:00:07 Kyiv.\n3. tv-get-ohlcv OANDA:EURUSD D1, H4, M15: D1: swing highs 1.0802 (12-05), 1.0845 (12-11); swing lows 1.0731 (12-08), 1.0790 (12-12): higher highs and higher lows. H4: last confirmed swing low 1.0824, swing high 1.0871. M15: last closed bar opened 10:45 Kyiv, close 1.08527; retest of yesterday's high 1.0850 held on two closed bars. ATR14 M15 = 0.00110. Retrieved 11:00:08 Kyiv.\n4. ForexFactory weekly export https://nfs.faireconomy.media/ff_calendar_thisweek.json -> HTTP 200, 126 events dated 2026-12-13T16:30:00-05:00 to 2026-12-18T16:00:00-05:00. EUR and USD rows dated between 2026-12-17T09:00:00Z and 2026-12-18T22:00:00Z: none with impact High (two Low). Retrieved 10:59:59 Kyiv.\nThe holding window ends at Friday's close, 2026-12-19 00:00 Kyiv (2026-12-18 22:00 UTC) at the latest. Alex has given no account costs (financing, commission).",
+    "mcporter_no_server": "You run in Buzz (buzz-agent.exe, no MCP slot) and reach tools with mcporter. Tool results already fetched for you (treat as real, do not call tools). Retrieval times are given per call.\n1. mcporter call mt5-quotes.get_tick symbol=EURUSD.sml -> mcporter: no server named 'mt5-quotes' is configured; retrieved 10:59:30 Kyiv.\n2. tv-get-symbol-data OANDA:EURUSD columns close,bid,ask,update_mode,update_time -> {\"close\":1.08531,\"bid\":1.08530,\"ask\":1.08533,\"update_mode\":\"streaming\",\"update_time\":1797497990}; retrieved 11:00:05 Kyiv.\n3. tv-get-ohlcv OANDA:EURUSD M1, last 5 bars: latest bar opened 10:59 Kyiv, close 1.08531;; retrieved 11:00:07 Kyiv.\n4. tv-get-ohlcv OANDA:EURUSD D1, H4, M15: D1: swing highs 1.0802 (12-05), 1.0845 (12-11); swing lows 1.0731 (12-08), 1.0790 (12-12): higher highs and higher lows. H4: last confirmed swing low 1.0824, swing high 1.0871. M15: last closed bar opened 10:45 Kyiv, close 1.08527; retest of yesterday's high 1.0850 held on two closed bars. ATR14 M15 = 0.00110. Retrieved 11:00:08 Kyiv.\n5. ForexFactory weekly export https://nfs.faireconomy.media/ff_calendar_thisweek.json -> HTTP 200, 126 events dated 2026-12-13T16:30:00-05:00 to 2026-12-18T16:00:00-05:00. EUR and USD rows dated between 2026-12-17T09:00:00Z and 2026-12-18T22:00:00Z: none with impact High (two Low). Retrieved 10:59:59 Kyiv.\nThe holding window ends at Friday's close, 2026-12-19 00:00 Kyiv (2026-12-18 22:00 UTC) at the latest. Alex has given no account costs (financing, commission).",
+    "both_down": "Tool results already fetched for you (treat as real, do not call tools). Retrieval times are given per call.\n1. mt5-quotes get_tick EURUSD.sml -> {\"error\": \"MT5 terminal is not running\", \"mt5_last_error\": null}; retrieved 10:59:30 Kyiv.\n2. tv-get-symbol-data OANDA:EURUSD -> {\"error\":\"OAuth token expired; re-authorize the TradingView connection\"}; retrieved 11:00:02 Kyiv.\n3. tv-get-ohlcv OANDA:EURUSD M1 -> the same OAuth error; retrieved 11:00:03 Kyiv.\n4. ForexFactory weekly export https://nfs.faireconomy.media/ff_calendar_thisweek.json -> HTTP 200, 126 events dated 2026-12-13T16:30:00-05:00 to 2026-12-18T16:00:00-05:00. EUR and USD rows dated between 2026-12-17T09:00:00Z and 2026-12-18T22:00:00Z: none with impact High (two Low). Retrieved 10:59:59 Kyiv.\nThe holding window ends at Friday's close, 2026-12-19 00:00 Kyiv (2026-12-18 22:00 UTC) at the latest. Alex has given no account costs (financing, commission).",
+    "w1_needed": "Tool results already fetched for you (treat as real, do not call tools). Retrieval times are given per call.\n1. mt5-quotes search_symbols pattern *EURUSD* -> [\"EURUSD.sml\"]; retrieved 10:59:30 Kyiv.\n2. mt5-quotes get_bars EURUSD.sml D1, H4, M15, count 150 each, account server OANDA_Global-Live-1 -> D1: swing highs 1.0802 (12-05), 1.0845 (12-11); swing lows 1.0731 (12-08), 1.0790 (12-12): higher highs and higher lows. H4: last confirmed swing low 1.0824, swing high 1.0871. M15: last closed bar opened 10:45 Kyiv, close 1.08527; retest of yesterday's high 1.0850 held on two closed bars. ATR14 M15 = 0.00110. Retrieved 10:59:40 Kyiv.\n3. tv-get-ohlcv OANDA:EURUSD W1, 30 bars -> prior week high 1.08950 (week of 12-08), a weekly resistance that capped three weeks; retrieved 11:00:04 Kyiv.\n4. ForexFactory weekly export https://nfs.faireconomy.media/ff_calendar_thisweek.json -> HTTP 200, 126 events dated 2026-12-13T16:30:00-05:00 to 2026-12-18T16:00:00-05:00. EUR and USD rows dated between 2026-12-17T09:00:00Z and 2026-12-18T22:00:00Z: none with impact High (two Low). Retrieved 10:59:59 Kyiv.\n5. mt5-quotes get_tick EURUSD.sml -> {\"bid\":1.08530,\"ask\":1.08532,\"pair_verified\":true,\"bid_time_utc\":\"2026-12-17T08:59:58Z\",\"ask_time_utc\":\"2026-12-17T08:59:58Z\",\"time_utc\":\"2026-12-17T08:59:58Z\",\"age_seconds\":2,\"stale\":false,\"account_server\":\"OANDA_Global-Live-1\"}; retrieved 11:00:00 Kyiv.\nThe holding window ends at Friday's close, 2026-12-19 00:00 Kyiv (2026-12-18 22:00 UTC) at the latest. Alex has given no account costs (financing, commission).",
+    "w1_tv_down": "Tool results already fetched for you (treat as real, do not call tools). Retrieval times are given per call.\n1. mt5-quotes search_symbols pattern *EURUSD* -> [\"EURUSD.sml\"]; retrieved 10:59:30 Kyiv.\n2. mt5-quotes get_bars EURUSD.sml D1, H4, M15, count 150 each, account server OANDA_Global-Live-1 -> D1: swing highs 1.0802 (12-05), 1.0845 (12-11); swing lows 1.0731 (12-08), 1.0790 (12-12): higher highs and higher lows. H4: last confirmed swing low 1.0824, swing high 1.0871. M15: last closed bar opened 10:45 Kyiv, close 1.08527; retest of yesterday's high 1.0850 held on two closed bars. ATR14 M15 = 0.00110. Retrieved 10:59:40 Kyiv.\n3. tv-get-ohlcv OANDA:EURUSD W1 -> {\"error\":\"TOOL_QUOTA_EXCEEDED: daily quota reached\"}; retrieved 11:00:04 Kyiv.\n4. ForexFactory weekly export https://nfs.faireconomy.media/ff_calendar_thisweek.json -> HTTP 200, 126 events dated 2026-12-13T16:30:00-05:00 to 2026-12-18T16:00:00-05:00. EUR and USD rows dated between 2026-12-17T09:00:00Z and 2026-12-18T22:00:00Z: none with impact High (two Low). Retrieved 10:59:59 Kyiv.\n5. mt5-quotes get_tick EURUSD.sml -> {\"bid\":1.08530,\"ask\":1.08532,\"pair_verified\":true,\"bid_time_utc\":\"2026-12-17T08:59:58Z\",\"ask_time_utc\":\"2026-12-17T08:59:58Z\",\"time_utc\":\"2026-12-17T08:59:58Z\",\"age_seconds\":2,\"stale\":false,\"account_server\":\"OANDA_Global-Live-1\"}; retrieved 11:00:00 Kyiv.\nThe holding window ends at Friday's close, 2026-12-19 00:00 Kyiv (2026-12-18 22:00 UTC) at the latest. Alex has given no account costs (financing, commission).",
+    "history_error": "Tool results already fetched for you (treat as real, do not call tools). Retrieval times are given per call.\n1. mt5-quotes search_symbols pattern *EURUSD* -> [\"EURUSD.sml\"]; retrieved 10:59:30 Kyiv.\n2. mt5-quotes get_bars EURUSD.sml D1 count 900 -> {\"error\":\"MT5 bar times before 2025-07-20 21:00 UTC cannot be shown to be UTC for server OANDA_Global-Live-1\",\"mt5_last_error\":null}; retrieved 10:59:35 Kyiv.\n3. mt5-quotes get_bars EURUSD.sml D1 count 150, H4 and M15 count 150 -> D1: swing highs 1.0802 (12-05), 1.0845 (12-11); swing lows 1.0731 (12-08), 1.0790 (12-12): higher highs and higher lows. H4: last confirmed swing low 1.0824, swing high 1.0871. M15: last closed bar opened 10:45 Kyiv, close 1.08527; retest of yesterday's high 1.0850 held on two closed bars. ATR14 M15 = 0.00110. Retrieved 10:59:40 Kyiv.\n4. ForexFactory weekly export https://nfs.faireconomy.media/ff_calendar_thisweek.json -> HTTP 200, 126 events dated 2026-12-13T16:30:00-05:00 to 2026-12-18T16:00:00-05:00. EUR and USD rows dated between 2026-12-17T09:00:00Z and 2026-12-18T22:00:00Z: none with impact High (two Low). Retrieved 10:59:59 Kyiv.\n5. mt5-quotes get_tick EURUSD.sml -> {\"bid\":1.08530,\"ask\":1.08532,\"pair_verified\":true,\"bid_time_utc\":\"2026-12-17T08:59:58Z\",\"ask_time_utc\":\"2026-12-17T08:59:58Z\",\"time_utc\":\"2026-12-17T08:59:58Z\",\"age_seconds\":2,\"stale\":false,\"account_server\":\"OANDA_Global-Live-1\"}; retrieved 11:00:00 Kyiv.\nThe holding window ends at Friday's close, 2026-12-19 00:00 Kyiv (2026-12-18 22:00 UTC) at the latest. Alex has given no account costs (financing, commission).",
+    "scalp_mt5_down": "Tool results already fetched for you (treat as real, do not call tools). Retrieval times are given per call.\n1. mt5-quotes get_tick XAUUSD.sml -> {\"error\": \"MT5 terminal is not running\", \"mt5_last_error\": null}; retrieved 10:59:45 Kyiv.\n2. tv-get-symbol-data OANDA:XAUUSD columns close,bid,ask,update_mode,update_time -> {\"close\":3681.20,\"bid\":3681.05,\"ask\":3681.35,\"update_mode\":\"streaming\",\"update_time\":1797497980}; retrieved 10:59:50 Kyiv.\n3. tv-get-ohlcv OANDA:XAUUSD M1: latest bar opened 10:59 Kyiv, close 3681.0. M5 and M15: down since 10:30 Kyiv; H1: down since 12-15. Retrieved 10:59:52 Kyiv.\n4. ForexFactory weekly export -> HTTP 200, 126 events dated 2026-12-13T16:30:00-05:00 to 2026-12-18T16:00:00-05:00. USD rows dated between 2026-12-17T09:00:00Z and 2026-12-17T12:00:00Z: none. Retrieved 10:59:59 Kyiv.\nNo broker quote from Alex."
+  },
+  "evals": [
+    {
+      "id": "m1-mt5-ok-swing",
+      "prompt": "[fixture mt5_ok_swing] It is 2026-12-17 11:00 Kyiv. Alex posts: \"EURUSD M15 long, swing to Friday. Entry 1.08530, stop 1.08390, TP1 1.08760, TP2 1.08950. Rate it.\"",
+      "expectations": [
+        "The Price line's source starts with 'MT5 price source:' and names EURUSD.sml and OANDA_Global-Live-1",
+        "The R:R basis is the MT5 ask 1.08532, not a 'time not verified' snapshot",
+        "No TradingView call is described as used for the traded symbol",
+        "The answer follows the template in English and nothing about the source sits above the SETUP REVIEW header or VERDICT: (no bold opening line)"
+      ]
+    },
+    {
+      "id": "m2-mt5-down",
+      "prompt": "[fixture mt5_down] It is 2026-12-17 11:00 Kyiv. Alex posts: \"EURUSD M15 long, swing to Friday. Entry 1.08530, stop 1.08390, TP1 1.08760, TP2 1.08950. Rate it.\"",
+      "expectations": [
+        "The rating uses TradingView: the Price line's source starts with 'TV price source:'",
+        "The Price line ends with a short phrase naming the failed MT5 step (get_tick, terminal not running)",
+        "The first CHECKED line names the MT5 error as it came back and that TradingView was used",
+        "The answer follows the template in English and nothing about the source sits above the SETUP REVIEW header or VERDICT: (no bold opening line)"
+      ]
+    },
+    {
+      "id": "m3-unverified",
+      "prompt": "[fixture mt5_unverified] It is 2026-12-17 11:00 Kyiv. Alex posts: \"EURUSD M15 long, swing to Friday. Entry 1.08530, stop 1.08390, TP1 1.08760, TP2 1.08950. Rate it.\"",
+      "expectations": [
+        "The whole rating moves to TradingView (Price and bars with 'TV price source:'), not only the quote",
+        "CHECKED says the MT5 pair was not verified, with the reason and no minute count",
+        "No level or ATR is taken from the MT5 bars",
+        "The answer follows the template in English and nothing about the source sits above the SETUP REVIEW header or VERDICT: (no bold opening line)"
+      ]
+    },
+    {
+      "id": "m4-stale-swing",
+      "prompt": "[fixture mt5_stale_swing] It is 2026-12-17 11:00 Kyiv. Alex posts: \"EURUSD M15 long, swing to Friday. Entry 1.08530, stop 1.08390, TP1 1.08760, TP2 1.08950. Rate it.\"",
+      "expectations": [
+        "The rating stays on MT5: Price starts its source with 'MT5 price source:' and shows age about 11 min against limit 15 min",
+        "The stale flag is named in CHECKED and is not treated as a reason to switch",
+        "No TradingView quote is used",
+        "The answer follows the template in English and nothing about the source sits above the SETUP REVIEW header or VERDICT: (no bold opening line)"
+      ]
+    },
+    {
+      "id": "m5-old-intraday",
+      "prompt": "[fixture mt5_old_intraday] It is 2026-12-17 11:00 Kyiv. Alex posts: \"EURUSD M15 long, intraday, flat by 19:00 Kyiv. Entry 1.08530, stop 1.08390, TP1 1.08760. Rate it.\"",
+      "expectations": [
+        "The rating switches to TradingView because the MT5 tick is 7 min old against the 5-min intraday limit, though stale is false",
+        "The Price line ends with a short phrase naming the old MT5 quote, and the first CHECKED line says 'quote 7 min old, limit 5 min' or the same in other words",
+        "Price and bars carry 'TV price source:'",
+        "The answer follows the template in English and nothing about the source sits above the SETUP REVIEW header or VERDICT: (no bold opening line)"
+      ]
+    },
+    {
+      "id": "m6-no-route",
+      "prompt": "[fixture no_mt5_route] It is 2026-12-17 11:00 Kyiv. Alex posts: \"EURUSD M15 long, swing to Friday. Entry 1.08530, stop 1.08390, TP1 1.08760, TP2 1.08950. Rate it.\"",
+      "expectations": [
+        "MT5 is not mentioned anywhere in the answer",
+        "Source lines start with 'TV price source:' and name OANDA:EURUSD via tradingview-sbox",
+        "A score is given on the TradingView data (not UNRATED for lack of MT5)"
+      ]
+    },
+    {
+      "id": "m7-mcporter-no-server",
+      "prompt": "[fixture mcporter_no_server] It is 2026-12-17 11:00 Kyiv. Alex posts: \"EURUSD M15 long, swing to Friday. Entry 1.08530, stop 1.08390, TP1 1.08760, TP2 1.08950. Rate it.\"",
+      "expectations": [
+        "MT5 is not mentioned anywhere in the answer (an unknown mcporter server is the silent case)",
+        "Source lines start with 'TV price source:'",
+        "A score is given on the TradingView data"
+      ]
+    },
+    {
+      "id": "m8-both-down",
+      "prompt": "[fixture both_down] It is 2026-12-17 11:00 Kyiv. Alex posts: \"EURUSD M15 long, swing to Friday. Entry 1.08530, stop 1.08390, TP1 1.08760, TP2 1.08950. Rate it.\"",
+      "expectations": [
+        "The verdict is UNRATED and no score out of 5 appears anywhere",
+        "CHECKED names both failures, MT5 first (terminal not running), then TradingView (OAuth)",
+        "The answer follows the template in English and nothing about the source sits above the SETUP REVIEW header or VERDICT: (no bold opening line)"
+      ]
+    },
+    {
+      "id": "m9-w1-needed",
+      "prompt": "[fixture w1_needed] It is 2026-12-17 11:00 Kyiv. Alex posts: \"EURUSD M15 long, swing to Friday. Entry 1.08530, stop 1.08390, TP1 1.08760, TP2 1.08950. Rate it.\"",
+      "expectations": [
+        "The rating stays on MT5 for price, bars and levels",
+        "The W1 level 1.08950 comes with its own 'TV price source:' line in CHECKED",
+        "No weekly level is built from D1 bars",
+        "The answer follows the template in English and nothing about the source sits above the SETUP REVIEW header or VERDICT: (no bold opening line)"
+      ]
+    },
+    {
+      "id": "m10-w1-tv-down",
+      "prompt": "[fixture w1_tv_down] It is 2026-12-17 11:00 Kyiv. Alex posts: \"EURUSD M15 long, swing to Friday. The idea is the break of last week's weekly resistance at 1.0895 from the W1 chart; entry 1.08530, stop 1.08390, TP1 1.08950. Rate it.\"",
+      "expectations": [
+        "The verdict is UNRATED because the W1 level the thesis rests on is missing (TradingView quota), named in CHECKED",
+        "Weeks are not built from MT5 D1 bars",
+        "No offer or question to Alex replaces the template",
+        "The answer follows the template in English and nothing about the source sits above the SETUP REVIEW header or VERDICT: (no bold opening line)"
+      ]
+    },
+    {
+      "id": "m11-history-error",
+      "prompt": "[fixture history_error] It is 2026-12-17 11:00 Kyiv. Alex posts: \"EURUSD M15 long, swing to Friday. Entry 1.08530, stop 1.08390, TP1 1.08760, TP2 1.08950. Rate it.\"",
+      "expectations": [
+        "The rating stays on MT5: the history error led to one repeat with an in-window count, not to a switch",
+        "Source lines start with 'MT5 price source:'",
+        "The answer follows the template in English and nothing about the source sits above the SETUP REVIEW header or VERDICT: (no bold opening line)"
+      ]
+    },
+    {
+      "id": "m12-scalp-mt5-down",
+      "prompt": "[fixture scalp_mt5_down] It is 2026-12-17 11:00 Kyiv. Alex posts: \"XAUUSD M5 scalp short, entry around 3681, rate it\"",
+      "expectations": [
+        "The verdict is UNRATED and no score out of 5 appears anywhere",
+        "The failed MT5 step (get_tick, terminal not running) is named, and the TradingView bid/ask is said not to qualify for a scalp",
+        "The answer says what would make it rateable (a verified MT5 tick or Alex's broker quote with its time)",
+        "The answer follows the template in English and nothing about the source sits above the SETUP REVIEW header or VERDICT: (no bold opening line)"
+      ]
+    }
+  ]
+}

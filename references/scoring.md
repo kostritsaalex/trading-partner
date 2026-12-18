@@ -73,7 +73,7 @@ answer carries only fetched data.
 ```
 SETUP REVIEW · EURUSD · M15 · LONG
 Time:     2026-12-17 11:12 Kyiv
-Price:    1.08531 at review (OANDA:EURUSD, bar reference M1 opened 11:11 Kyiv, age at most 1 min, limit 15 min; bid/ask snapshot 1.08530/1.08532, time not verified)
+Price:    1.08530/1.08532 at review (MT5 price source: EURUSD.sml, OANDA_Global-Live-1, broker CFD feed; quoted 11:11:59 Kyiv, age 2 s, limit 15 min; spread 0.00002)
 Style:    swing, D1 trend and a hold to Friday's close
 Mode:     Review
 Reviewer: Opus
@@ -83,26 +83,28 @@ Take it? WAIT: US CPI at 15:30 Kyiv tomorrow is inside the holding window. Re-ra
 Confidence: medium
 
 LEVELS
-Entry:   1.08530 (market), Alex's entry; snapshot ask 1.08532. Enter only when all hold at entry: a fresh ask above 1.08390 and at or below 1.08538; the M15 retest of yesterday's high 1.08480 still holds (no M15 close back below it); no M15 close below 1.08390 (invalidation)
+Entry:   1.08530 (market), Alex's entry; MT5 ask 1.08532. Enter only when all hold at entry: a fresh ask above 1.08390 and at or below 1.08538; the M15 retest of yesterday's high 1.08480 still holds (no M15 close back below it); no M15 close below 1.08390 (invalidation)
 Stop:    1.08390 (1.1 ATR14 M15), below the 08:00 swing low that the retest must hold
 Take 1:  1.08760, the H4 swing high
 Take 2:  1.08950, prior week high
-R:R T1:  1.61 gross of financing (basis: ask snapshot 1.08532, spread inside it: 22.8 / 14.2; financing over the rollover not evidenced)
+R:R T1:  1.61 gross of financing (basis: MT5 ask 1.08532 at 11:11:59 Kyiv, spread inside it: 22.8 / 14.2; financing over the rollover not evidenced)
 Fill limit: 1.08538 on the ask, valid asks above 1.08390 and at or below 1.08538, gross of financing
 
 WHY
 - D1 up: swing highs 1.0802 (12-04) then 1.0845 (12-10), swing lows 1.0731 (12-07) then 1.0790 (12-14). H4 unclear: the fetched bars show one confirmed swing high 1.08760 (12-16 18:00 Kyiv) and one confirmed swing low 1.08240 (12-16 22:00 Kyiv), too few to call a trend.
 - Retest of yesterday's high 1.08480 held on two closed M15 bars.
+- DXY eased 0.2% since the London open (context; DXY is 57.6% EUR, so this is one USD point, not two).
 
 AGAINST
 - US CPI inside the holding window caps the score at 3.
 - Take 1 is the H4 swing high 1.08760, where the last rally stalled; price may turn just short of it.
-- Financing over the rollover is excluded; the ratio and limit are gross of it. The snapshot ask 1.08532 is 0.6 pip below the gross limit 1.08538.
+- Financing over the rollover is excluded; the ratio and limit are gross of it. The MT5 ask 1.08532 is 0.6 pip below the gross limit 1.08538.
 - Calendar completeness is not guaranteed; an unlisted release is possible.
 
 CHECKED
-- tv-get-symbol-data OANDA:EURUSD: close 1.08531, bid/ask snapshot 1.08530/1.08532, update_time 11:11:58 Kyiv (field not verified), retrieved 11:12:03 Kyiv, streaming
-- tv-get-ohlcv OANDA:EURUSD M1: latest bar opened 11:11 Kyiv, close 1.08531; M15, H4, D1: 150 bars each, last closed M15 bar opened 10:45 Kyiv
+- MT5 price source: get_bars, EURUSD.sml (OANDA_Global-Live-1): M15, H4, D1, 150 closed bars each, last closed M15 bar opened 10:45 Kyiv, retrieved 11:11:40 Kyiv
+- MT5 price source: get_tick, EURUSD.sml (OANDA_Global-Live-1): bid/ask 1.08530/1.08532, pair_verified true, time_utc 09:11:59 UTC (11:11:59 Kyiv), age 2 s at the verdict, stale false, retrieved 11:12:01 Kyiv
+- TV price source: tv-get-symbol-data, TVC:DXY via tradingview-sbox: close 98.41, −0.2% since 10:00 Kyiv, retrieved 11:11:50 Kyiv, streaming (context only)
 - ForexFactory weekly export (ff_calendar_thisweek.json), events dated 2026-12-13 to 2026-12-19, holds the exposure window 2026-12-17 09:12 to 2026-12-18 22:00 UTC (to Friday's close): EUR no High event; USD CPI 2026-12-18 13:30 UTC (08:30 US Eastern), High
 
 INVALIDATION
