@@ -35,10 +35,17 @@ answer per leg over the whole window counts as coverage, and he accepts the resi
    high-impact news matters). Only when `result` is empty: write "verified empty (provider answer)" for that leg in
    CHECKED. Rows came back and none has importance 1: write "status ok, no importance-1 release"
    (name a medium row only when Alex named that release).
-3. A failed call, a `status` other than `ok`, a missing leg, or a window shorter than the exposure
-   window: coverage for that leg is **not proven**, and the verdict is UNRATED (`SKILL.md`,
-   section 4). Name the leg and what came back.
-4. A calendar can omit an event. Keep one line in AGAINST whenever a leg has no high-impact event:
+3. A failed call (an OAuth error included), a `status` other than `ok`, or a window shorter than
+   the exposure window: try the fallback once. Open the ForexFactory calendar
+   (https://www.forexfactory.com/calendar, or its weekly export
+   https://nfs.faireconomy.media/ff_calendar_thisweek.json) with any web tool you have, for
+   example the agent-reach skill. Its "High" impact (red) events for the leg's currency are the
+   ones that cap; convert their times to UTC. Name the source in CHECKED.
+4. Neither source answered for a leg: rate normally, with no cap from the missing calendar
+   (Alex, 2026-12-18), and write `(calendar not available)` after the score on the VERDICT line.
+   In CHECKED, name both attempts and what came back; in AGAINST, one line: "High-impact releases
+   in the window are unchecked." A release you know of from news still counts.
+5. A calendar can omit an event. Keep one line in AGAINST whenever a leg has no high-impact event:
    "Calendar completeness is not guaranteed; an unlisted release is possible."
 
 Include a linked decision or press conference (a rate decision and its press conference) as one
