@@ -134,6 +134,9 @@ runs; cloud agents do not have it.
 - **Symbol.** MT5 uses the broker's names: `search_symbols` first (on Alex's account
   `EURUSD.sml`, `XAUUSD.sml`, `US500`, `US100`). Index CFD prices differ from the cash index; say
   so when you compare with an index level.
+- **Codex.** Call mt5-quotes with escalation (`require_escalated`): the Windows sandbox cannot
+  read the base Python, so the server does not start inside it. If a call fails with "No Python
+  at", retry it escalated once.
 - **Quote.** `get_tick` gives `bid`, `ask`, `pair_verified`, `bid_time_utc`, `ask_time_utc` and
   `time_utc`, the older of the two side times. It counts only with `pair_verified: true` and
   both side times present; false or absent (a server older than 0.1.1) leaves the price
