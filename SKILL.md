@@ -78,10 +78,8 @@ setup normally, keep every cap from a high-impact event you do know of, name the
 CHECKED, and write `(calendar not available)` on the VERDICT line (section 7, "Verdict forms").
 Missing coverage alone never caps and never makes a setup UNRATED.
 
-**Source (TP-US0747).** MT5 first, TradingView second (`references/research.md`, "Quote and bar
-source"). A rating moves to TradingView as a whole, and only on an MT5 error, an unverified pair,
-or a tick older than the style's limit; the server's `stale` flag alone never moves it. A harness
-with no route to MT5 uses TradingView and says nothing about MT5.
+**Source (TP-US0747).** MT5 first, TradingView second. When a rating moves to TradingView, what
+moves with it and where that is said: `references/research.md`, "Quote and bar source".
 
 If any other essential is still missing (unproven price age, wrong or delayed feed, a failed call
 on both sources, no closed bars), the verdict is **UNRATED** with no score anywhere in the

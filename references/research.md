@@ -165,8 +165,7 @@ one home of the rule in this skill.
 6. **What a verified tick proves.** A verified pair (`pair_verified: true`, both side times)
    inside the age limit stands for eligibility items 1 and 2 (`SKILL.md`, section 4). MT5 has no
    `update_mode`; the verified pair replaces the streaming check. Its ask (long) or bid (short)
-   is the market-now fill (`SKILL.md`, section 5): OANDA's price, not necessarily Alex's
-   execution broker, and a small deviation is accepted (Alex, 2026-12-18).
+   is the market-now fill (`SKILL.md`, section 5, which also says whose price it is).
 7. **Bars.** `get_bars` serves M1, M5, M15, M30, H1, H4 and D1, closed bars by default;
    `time_utc` is the bar open. Ask for the count the rating needs (about 150).
 8. **Symbols.** Broker names, found with `search_symbols` (market-data, section 3). Index CFD
