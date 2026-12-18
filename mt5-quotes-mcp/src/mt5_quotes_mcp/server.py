@@ -27,6 +27,11 @@ TIME_BASIS_LABELS = {
 }
 
 
+def _server_text(raw_epoch):
+    """A raw MT5 epoch as MT5 server clock text; no UTC claim, so no basis is needed."""
+    return time.strftime("%Y-%m-%d %H:%M", time.gmtime(raw_epoch)) + " server time"
+
+
 def _check_symbol(symbol):
     if not isinstance(symbol, str) or not symbol.strip():
         raise ToolError("symbol must be a non-empty broker symbol name")
@@ -175,13 +180,15 @@ class Tools:
 
     @staticmethod
     def _check_history_current(symbol, rows, length_s):
-        """Fail when the newest bar trails a fresh tick (plan section 6, Alex H1 (a)).
+        """Fail when the newest bar trails the latest tick (plan section 6, Alex H1 (a), H2 (a)).
 
         In steps 3 and 5 a first call per attach served bars from 2026-10-26, the
         terminal's cache before its history synced; the next call was current. Both
         times are raw epochs in the same clock. In a closed market the last tick falls
         inside the last bar, so valid history passes. Every symbol is checked: OANDA
-        reports chart mode Last for FX, gold and indices alike (step 5).
+        reports chart mode Last for FX, gold and indices alike (step 5). The latest tick is
+        the reference whatever its age (H2, stale tick yes), so weeks-old cached bars are
+        caught on a weekend too. The error names the gap and both possible causes.
         """
         try:
             tick_raw = int(mt5_read.tick(symbol).time)
@@ -189,9 +196,13 @@ class Tools:
             # No reference tick: keep the history MT5 has, unchecked (Sol R5-01).
             return "not checked against a tick: MT5 returned no tick for this symbol"
         newest_raw = int(rows[-1]["time"])
-        if tick_raw - newest_raw >= max(2 * length_s, HISTORY_LAG_FLOOR_S):
-            raise ToolError(f"MT5 bars for {symbol} are not up to date yet; "
-                            "try again in a few seconds",
+        lag_s = tick_raw - newest_raw
+        if lag_s >= max(2 * length_s, HISTORY_LAG_FLOOR_S):
+            raise ToolError(f"MT5 bars for {symbol} are not up to date yet: the newest bar opens "
+                            f"{_server_text(newest_raw)}, the latest tick is at "
+                            f"{_server_text(tick_raw)}, {lag_s / 3600:.1f} h later. "
+                            "Possible causes: old cached history (a call a few seconds later is "
+                            "usually current) or a sparse series (keeps failing)",
                             diagnostic={"newest_bar_raw_epoch": newest_raw,
                                         "tick_raw_epoch": tick_raw})
         return None

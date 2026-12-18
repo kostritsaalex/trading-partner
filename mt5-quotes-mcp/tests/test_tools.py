@@ -283,8 +283,11 @@ def test_stale_history_is_an_error(mt5):
     rows(mt5, [newest - H1, newest])
     mt5.state.ticks["EURUSD"] = mt5.tick(NOW)
     result = make().get_bars("EURUSD", "H1", count=1)
-    assert result["error"] == ("MT5 bars for EURUSD are not up to date yet; "
-                               "try again in a few seconds")
+    assert result["error"] == (
+        "MT5 bars for EURUSD are not up to date yet: the newest bar opens 2026-10-26 23:00 "
+        "server time, the latest tick is at 2026-12-18 10:30 server time, 1259.5 h later. "
+        "Possible causes: old cached history (a call a few seconds later is usually current) "
+        "or a sparse series (keeps failing)")
     assert result["diagnostic"] == {"newest_bar_raw_epoch": newest, "tick_raw_epoch": NOW}
     assert "bars" not in result
 

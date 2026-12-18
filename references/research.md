@@ -141,9 +141,9 @@ runs; cloud agents do not have it.
   CHECKED when it is set.
 - **Bars.** `get_bars` serves M1, M5, M15, M30, H1, H4 and D1, closed bars only by default;
   `time_utc` is the bar open. Weekly bars are not served: a weekly level still needs TradingView.
-  "not up to date yet" means the newest bar trails the latest tick (both times are in its
-  `diagnostic`): old cached history or a sparse series. Call again once after a few seconds; if
-  it repeats, the bars are not usable for this rating.
+  "not up to date yet" means the newest bar trails the latest tick (the error gives both
+  times and the gap): old cached history or a sparse series. Call again once after a few
+  seconds; if it repeats, the bars are not usable for this rating.
 - **Costs.** Spread = ask minus bid, in price. `spread_points` is never deducted as a price.
 - **Label.** In CHECKED and the price line: "MT5 broker CFD feed, <account server>, <broker
   symbol>, fallback".

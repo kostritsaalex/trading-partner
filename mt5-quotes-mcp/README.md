@@ -33,11 +33,13 @@ reach it and stay on TradingView. A remote transport is the follow-up story TP-U
   in a session break or illiquid".
 - **Stale history:** the first bar read after an attach can come from MT5's cache, weeks old,
   before the history syncs (TP-US0744 steps 3 and 5). `get_bars` compares the newest bar
-  with the latest tick and answers "MT5 bars for <symbol> are not up to date yet; try again in
-  a few seconds" when the bar trails by two bar lengths and at least an hour; `diagnostic`
-  holds both times. After a cache sync the second call is current (UK100 in step 5). A sparse
-  series keeps failing (SPX_CFD.UK, 47.6 h behind its tick, both calls). With no tick at all,
-  the bars come back unchecked with a `history_note`.
+  with the latest tick, whatever the tick's age, so old cache is caught on a weekend too. When
+  the bar trails by two bar lengths and at least an hour, it answers "MT5 bars for <symbol> are
+  not up to date yet" with both times in server clock, the gap in hours and the two possible
+  causes: old cached history or a sparse series. `diagnostic` holds both raw epochs. After a cache
+  sync the second call is current (UK100 in step 5). A sparse series keeps failing
+  (SPX_CFD.UK, 47.6 h behind its tick, both calls). With no tick at all, the bars come back
+  unchecked with a `history_note`.
 - **Volume:** `tick_volume` counts ticks. Real volume is 0 for FX CFDs.
 - **Prices are broker CFD prices** (OANDA). Index CFDs differ from the cash index.
 
