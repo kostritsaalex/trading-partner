@@ -42,12 +42,17 @@ that an answer over the whole window counts as coverage, and he accepts the resi
    to 2026-12-18. Read which week it holds from its earliest and latest `date` before you trust
    an empty match: it covers the Sunday-to-Saturday week those dates fall in (US Eastern), and
    nothing outside it.
-3. **Past this week.** For a segment after that week (a Friday-to-Monday swing, for example), try
-   the site once, https://www.forexfactory.com/calendar with that week selected. The export for
-   next week (`ff_calendar_nextweek.json`) answered 404 on 2026-12-18. Whether a web tool can
-   read the site was not tested; read the time zone the page shows before you convert a time.
-4. **Covered.** A currency and segment are covered when a source answered for a week that holds
-   them. Its `High` (red) events inside the window are the ones that cap; convert their times to
+3. **The site, for any week the export does not hold.** That is a week after the export's, and
+   the current week too when the export fails or holds another week. Try the site once per such
+   week, https://www.forexfactory.com/calendar with that week selected (for example
+   `?week=dec20.2026`). The export for next week (`ff_calendar_nextweek.json`) answered 404 on
+   2026-12-18. Accept the page only if you can read all four: the date range you asked for, the
+   page's time zone, filters that include the currency and `High` impact, and an impact label
+   (or its colour name) on every relevant row. A text reader can show the rows with the impact
+   icons as bare `Image` tokens (Sol, 2026-12-18) or return an interstitial; then that currency
+   and segment are unchecked (item 5). A `High` event you positively identified still caps.
+4. **Covered.** A currency and segment are covered when the export, or a site page accepted under
+   item 3, holds them. Its `High` (red) events inside the window are the ones that cap; convert their times to
    UTC. `Medium` and `Low` do not cap and need not be listed, unless Alex named that release
    (Alex, 2026-12-17: only high-impact news matters). No `High` row for the currency inside the
    segment: write "no High event (ForexFactory, week <first date> to <last date>)" in CHECKED.
@@ -61,7 +66,7 @@ that an answer over the whole window counts as coverage, and he accepts the resi
    | Case | What to do |
    |---|---|
    | Window inside this week, export answered | Covered; its `High` events cap |
-   | Friday-to-Monday swing, the site cannot be read | Monday's segment is unchecked: disclose it; a known Friday `High` event in the window still caps |
+   | Friday-to-Monday swing, the site page has no readable impact | Monday's segment is unchecked: disclose it; a known Friday `High` event in the window still caps |
    | Export and site both fail | Rate normally with no calendar cap; both attempts in CHECKED; the unchecked line in AGAINST |
 
 6. A calendar can omit an event. Keep one line in AGAINST whenever a covered leg has no `High`

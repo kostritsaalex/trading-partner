@@ -164,6 +164,7 @@ All with Alex on 2026-12-17 unless noted.
 
 21. **Calendar fallback (0.1.16, Alex, 2026-12-18):** after a failed TradingView calendar call, agents try ForexFactory (site or weekly JSON export, via any web tool such as agent-reach). If both fail, the setup is rated normally with no cap, and the VERDICT line says `(calendar not available)`. This replaces the UNRATED rule for a missing calendar (PR1-02). The weekly JSON export was read once on 2026-12-18 (HTTP 200, 131 events, fields `title`, `country`, `date` with UTC offset, `impact` High/Medium/Low; current week only).
 22. **ForexFactory as the only calendar (0.1.17, Alex, 2026-12-18), with Sol's PR #4 review at `2e37ea5`:** TradingView serves quotes and bars only; the calendar is the ForexFactory weekly export, one fetch reused for every leg, and the site for a later week. Alex's reason is a hypothesis: the gateway's TradingView OAuth drops several times a day, and he suspects the calendar calls (earlier OAuth failures also hit quote and bar calls, so it is not settled; if drops continue at the same rate without calendar calls, the hypothesis fails). Coverage is per currency and per UTC segment, and the export's week is read from its dates before an empty match counts (PR4-01). An unchecked segment, such as Monday in a Friday-to-Monday swing, is rated normally, keeps any cap from a known High event, and is disclosed in CHECKED, AGAINST and on the VERDICT line. A High event is ForexFactory `impact` High; missing coverage leaves a 5 possible; the verdict forms carry `(calendar not available)`, Blind as `VERDICT: NO TRADE (calendar not available)` with the Candidates line (PR4-02). Fixtures use ForexFactory results; b2 now expects a rated answer with both attempts failed, b3 a Monday tail with a High USD event that caps, b3m the same with Medium as control (PR4-03). The dated run reports stay as history.
+23. **From Sol's review at `29030d2` (0.1.18):** the site is the fallback for any week the export does not hold, the current week included; a site page counts only with a readable date range, time zone, currency and High filters, and an impact label on every relevant row, because a text reader showed impact icons as bare `Image` tokens (PR4-01).
 
 ## Measurements
 
@@ -187,7 +188,7 @@ All with Alex on 2026-12-17 unless noted.
 ## Open items
 
 - 0.1.17 evals not run: b2, b3 and b3m are new expectations, and every fixture's calendar step changed to ForexFactory.
-- Whether a web tool (agent-reach) can read forexfactory.com/calendar for next week is untested; until it is, a window past this week is disclosed as unchecked.
+- Whether a web tool (agent-reach) can read forexfactory.com/calendar with impact labels is untested; Sol's indexed read showed impact as bare `Image` tokens (2026-12-18). Until a reader shows labels, a window past this week is disclosed as unchecked.
 - market-data still says the gateway answers calendar questions; trading-partner overrides it for ratings. Align market-data in its own repository if Alex wants the rule everywhere.
 - Watch the OAuth drop rate after deploy without calendar calls (decision 22).
 
