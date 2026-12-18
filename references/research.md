@@ -13,10 +13,13 @@ and which feed to use (OANDA first).
 | 1. Required | Bars on the signal TF and the controlling higher TF (intraday H4, swing D1, scalp H1: `references/scalp.md`), plus any other frame you judge useful (M15, H1, H4, D1; W1 when a weekly level bounds the trade). About 150 bars each | `tv-get-ohlcv`; reuse the same bars for structure, levels and ATR(14) |
 | 1. Required | Mark: trigger, invalidation, nearest opposing level, prior day and week high and low; the current session (Asia, London, New York) and how near its open or close is, in words, with no price taken from a session name; compare the distance to take 1 with the recent daily range | from the bars above, no extra calls |
 | 2. Required | Calendar over the exposure window for every leg (EURUSD: EUR and USD; gold and US indices: USD); add a named outside event only when it drives the trade | ForexFactory weekly export, one fetch for all legs; never `tv-get-economic-calendar`. See "Calendar coverage" |
-| 3. When warranted | Unscheduled news: a large unexplained move, a named catalyst, or a gap | `tv-get-news` for the symbol, `limit` 5 to 10; `tv-get-news-story` only if a headline would change the verdict |
-| 4. Optional | One context check tied to the thesis: DXY for USD pairs (`TVC:DXY`), a related pair, or VIX (`TVC:VIX`) only for an equity-risk thesis with a plausible FX link | one batch call where possible |
+| 3. When warranted | Unscheduled news: a large unexplained move, a named catalyst, or a gap | A web source with any web tool you have (for example agent-reach): ForexFactory news (https://www.forexfactory.com/news) or a web search for the instrument and the move. Never `tv-get-news` or `tv-get-news-story`. Name the source in CHECKED; nothing found or no tool: say so in CHECKED |
+| 4. Optional | One context check tied to the thesis: DXY for USD pairs (`TVC:DXY`), a related pair, or VIX (`TVC:VIX`) only for an equity-risk thesis with a plausible FX link | quotes or bars only (`tv-get-symbol-data`, `tv-get-symbol-data-batch` or `tv-get-ohlcv`), one batch call where possible |
 
-`tv-get-economic-calendar` is not used (Alex, 2026-12-18, see "Calendar coverage").
+TradingView is used for quotes and bars only (Alex, 2026-12-18): `tv-get-symbol-data`,
+`tv-get-symbol-data-batch` and `tv-get-ohlcv`. The calendar and news come from other services
+(see "Calendar coverage" and priority 3); `tv-get-economic-calendar`, `tv-get-news` and
+`tv-get-news-story` are not used.
 `tv-get-technicals-rating` is not used: it repeats the price you already have and adds a score
 input with no decision behind it.
 
