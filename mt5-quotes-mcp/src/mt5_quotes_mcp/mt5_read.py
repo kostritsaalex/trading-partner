@@ -4,12 +4,12 @@ tests/test_read_only.py scans this file: no trading call, no credentials, and
 symbol_select only as (symbol, True).
 """
 
-import json
+import ctypes
 import os
-import subprocess
 import threading
 import time
 from contextlib import contextmanager
+from ctypes import wintypes
 
 import MetaTrader5 as mt5
 
@@ -62,22 +62,66 @@ def mt5_failure(message, **extra):
     return ToolError(message, mt5.last_error(), **extra)
 
 
-def running_terminal_pids(mt5_path, run=subprocess.run):
-    """PIDs of running terminal64.exe processes at exactly mt5_path (case-insensitive)."""
-    query = ("Get-CimInstance Win32_Process -Filter \"Name='terminal64.exe'\" | "
-             "Select-Object ProcessId,ExecutablePath | ConvertTo-Json -Compress")
+TERMINAL_EXE = "terminal64.exe"
+_SNAPPROCESS = 0x2
+_QUERY_LIMITED_INFORMATION = 0x1000
+_INVALID_HANDLE = ctypes.c_void_p(-1).value
+
+
+class _ProcessEntry(ctypes.Structure):
+    _fields_ = [("dwSize", wintypes.DWORD), ("cntUsage", wintypes.DWORD),
+                ("th32ProcessID", wintypes.DWORD), ("th32DefaultHeapID", ctypes.c_size_t),
+                ("th32ModuleID", wintypes.DWORD), ("cntThreads", wintypes.DWORD),
+                ("th32ParentProcessID", wintypes.DWORD), ("pcPriClassBase", ctypes.c_long),
+                ("dwFlags", wintypes.DWORD), ("szExeFile", ctypes.c_wchar * 260)]
+
+
+def windows_processes(exe_name):
+    """(pid, full path or None) of every running process named exe_name (case-insensitive).
+
+    Win32 through ctypes (Alex, plan 11.6): the PowerShell listing it replaces took most of
+    the ~1.6 s per call. A path that cannot be read (another user's process) is None.
+    """
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel32.CreateToolhelp32Snapshot.restype = wintypes.HANDLE
+    kernel32.OpenProcess.restype = wintypes.HANDLE
+    snapshot = kernel32.CreateToolhelp32Snapshot(_SNAPPROCESS, 0)
+    if snapshot in (None, _INVALID_HANDLE):
+        raise ToolError("could not read the Windows process list: "
+                        f"CreateToolhelp32Snapshot error {ctypes.get_last_error()}")
+    found = []
     try:
-        done = run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", query],
-                   capture_output=True, text=True, timeout=15, check=True)
-        found = json.loads(done.stdout) if done.stdout.strip() else []
-    except (OSError, subprocess.SubprocessError, ValueError) as error:
-        raise ToolError(f"could not read the Windows process list: {error}") from error
-    if isinstance(found, dict):
-        found = [found]
+        entry = _ProcessEntry()
+        entry.dwSize = ctypes.sizeof(_ProcessEntry)
+        more = kernel32.Process32FirstW(snapshot, ctypes.byref(entry))
+        while more:
+            if entry.szExeFile.lower() == exe_name.lower():
+                found.append((entry.th32ProcessID, _image_path(kernel32, entry.th32ProcessID)))
+            more = kernel32.Process32NextW(snapshot, ctypes.byref(entry))
+    finally:
+        kernel32.CloseHandle(snapshot)
+    return found
+
+
+def _image_path(kernel32, pid):
+    handle = kernel32.OpenProcess(_QUERY_LIMITED_INFORMATION, False, pid)
+    if not handle:
+        return None
+    try:
+        size = wintypes.DWORD(32768)
+        buffer = ctypes.create_unicode_buffer(size.value)
+        if not kernel32.QueryFullProcessImageNameW(handle, 0, buffer, ctypes.byref(size)):
+            return None
+        return buffer.value
+    finally:
+        kernel32.CloseHandle(handle)
+
+
+def running_terminal_pids(mt5_path, list_processes=windows_processes):
+    """PIDs of running terminal64.exe processes at exactly mt5_path (case-insensitive)."""
     wanted = os.path.normcase(os.path.abspath(mt5_path))
-    return {p["ProcessId"] for p in found
-            if p.get("ExecutablePath")
-            and os.path.normcase(os.path.abspath(p["ExecutablePath"])) == wanted}
+    return {pid for pid, path in list_processes(TERMINAL_EXE)
+            if path and os.path.normcase(os.path.abspath(path)) == wanted}
 
 
 @contextmanager

@@ -1,6 +1,7 @@
 """Tool outputs and every state in TP-US0744 plan section 6, against the fake."""
 
 import json
+import sys
 from calendar import timegm
 
 import pytest
@@ -603,18 +604,27 @@ def test_current_basis_is_the_step3_measurement():
 
 
 def test_process_list_matches_exact_path_case_insensitively():
-    from types import SimpleNamespace
-
     from mt5_quotes_mcp.mt5_read import running_terminal_pids
-    listing = ('[{"ProcessId":100,"ExecutablePath":"c:\\\\program files\\\\oanda metatrader 5'
-               '\\\\TERMINAL64.EXE"},{"ProcessId":200,"ExecutablePath":"C:\\\\Other\\\\terminal64.exe"},'
-               '{"ProcessId":300,"ExecutablePath":null}]')
+    listing = [(100, r"c:\program files\oanda metatrader 5\TERMINAL64.EXE"),
+               (200, r"C:\Other\terminal64.exe"), (300, None)]
 
-    def run(*args, **kwargs):
-        return SimpleNamespace(stdout=listing)
+    def processes(name):
+        assert name == "terminal64.exe"
+        return listing
 
-    assert running_terminal_pids(PATH, run=run) == {100}
-    assert running_terminal_pids(PATH, run=lambda *a, **k: SimpleNamespace(stdout="")) == set()
+    assert running_terminal_pids(PATH, list_processes=processes) == {100}
+    assert running_terminal_pids(PATH, list_processes=lambda name: []) == set()
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Win32 process listing")
+def test_real_process_listing_finds_this_python():
+    import os
+
+    from mt5_quotes_mcp.mt5_read import windows_processes
+    name = os.path.basename(sys.executable)
+    mine = [path for pid, path in windows_processes(name.upper()) if pid == os.getpid()]
+    assert len(mine) == 1
+    assert mine[0] and os.path.isfile(mine[0]) and mine[0].lower().endswith(name.lower())
 
 
 def test_app_exposes_exactly_the_five_tools():
