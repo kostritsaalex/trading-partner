@@ -1,0 +1,155 @@
+"""The only module that imports MetaTrader5. Read calls only (TP-US0744 plan section 4).
+
+tests/test_read_only.py scans this file: no trading call, no credentials, and
+symbol_select only as (symbol, True).
+"""
+
+import json
+import os
+import subprocess
+import time
+from contextlib import contextmanager
+
+import MetaTrader5 as mt5
+
+TIMEFRAMES = {
+    "M1": (mt5.TIMEFRAME_M1, 60),
+    "M5": (mt5.TIMEFRAME_M5, 300),
+    "M15": (mt5.TIMEFRAME_M15, 900),
+    "M30": (mt5.TIMEFRAME_M30, 1800),
+    "H1": (mt5.TIMEFRAME_H1, 3600),
+    "H4": (mt5.TIMEFRAME_H4, 14400),
+    "D1": (mt5.TIMEFRAME_D1, 86400),
+}
+
+TRADE_MODES = {
+    mt5.SYMBOL_TRADE_MODE_DISABLED: "disabled",
+    mt5.SYMBOL_TRADE_MODE_LONGONLY: "long-only",
+    mt5.SYMBOL_TRADE_MODE_SHORTONLY: "short-only",
+    mt5.SYMBOL_TRADE_MODE_CLOSEONLY: "close-only",
+    mt5.SYMBOL_TRADE_MODE_FULL: "full",
+}
+
+FIRST_TICK_WAIT_S = 2.0
+FIRST_TICK_POLL_S = 0.1
+
+
+class ToolError(Exception):
+    """A failure the tool reports as {"error": ..., "mt5_last_error": ...}."""
+
+    def __init__(self, message, last_error=None, **extra):
+        super().__init__(message)
+        self.message = message
+        self.last_error = list(last_error) if last_error is not None else None
+        self.extra = extra
+
+    def as_response(self):
+        return {"error": self.message, "mt5_last_error": self.last_error, **self.extra}
+
+
+def mt5_failure(message, **extra):
+    """ToolError carrying last_error(), read right after the failing call."""
+    return ToolError(message, mt5.last_error(), **extra)
+
+
+def running_terminal_pids(mt5_path, run=subprocess.run):
+    """PIDs of running terminal64.exe processes at exactly mt5_path (case-insensitive)."""
+    query = ("Get-CimInstance Win32_Process -Filter \"Name='terminal64.exe'\" | "
+             "Select-Object ProcessId,ExecutablePath | ConvertTo-Json -Compress")
+    try:
+        done = run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", query],
+                   capture_output=True, text=True, timeout=15, check=True)
+        found = json.loads(done.stdout) if done.stdout.strip() else []
+    except (OSError, subprocess.SubprocessError, ValueError) as error:
+        raise ToolError(f"could not read the Windows process list: {error}") from error
+    if isinstance(found, dict):
+        found = [found]
+    wanted = os.path.normcase(os.path.abspath(mt5_path))
+    return {p["ProcessId"] for p in found
+            if p.get("ExecutablePath")
+            and os.path.normcase(os.path.abspath(p["ExecutablePath"])) == wanted}
+
+
+@contextmanager
+def attached(mt5_path, list_pids):
+    """Attach to the terminal already running at mt5_path; never start one on purpose.
+
+    initialize() starts MT5 when none runs, so the process list is checked first.
+    The residual window between that check and initialize() is accepted (Alex, D3 (a)).
+    """
+    before = list_pids(mt5_path)
+    if not before:
+        raise ToolError("MT5 terminal is not running")
+    if not mt5.initialize(mt5_path):
+        raise mt5_failure("could not attach to the MT5 terminal")
+    try:
+        if list_pids(mt5_path) != before:
+            raise ToolError("MT5 changed processes during attach. The Python connection was "
+                            "closed. Check whether MT5 is still running.")
+        yield
+    finally:
+        # Closes the Python connection only; the terminal stays open.
+        mt5.shutdown()
+
+
+def terminal_info():
+    info = mt5.terminal_info()
+    if info is None:
+        raise mt5_failure("could not read MT5 terminal information")
+    return info
+
+
+def account_info():
+    """Account of the logged-in terminal, or None when not logged in."""
+    return mt5.account_info()
+
+
+def symbol_info(symbol):
+    info = mt5.symbol_info(symbol)
+    if info is None:
+        raise mt5_failure(f"MT5 does not know the symbol {symbol}; "
+                          "use search_symbols to find the broker's name")
+    return info
+
+
+def ensure_in_market_watch(symbol, info, sleep=time.sleep):
+    """Add the symbol to Market Watch when it is not selected; return True if added.
+
+    Never deselects or hides anything (Alex, D2 (c): add and leave).
+    """
+    if info.select:
+        return False
+    if not mt5.symbol_select(symbol, True):
+        raise mt5_failure(f"MT5 refused to add {symbol} to Market Watch")
+    waited = 0.0
+    while waited < FIRST_TICK_WAIT_S:
+        tick = mt5.symbol_info_tick(symbol)
+        if tick is not None and tick.time:
+            break
+        sleep(FIRST_TICK_POLL_S)
+        waited += FIRST_TICK_POLL_S
+    return True
+
+
+def tick(symbol):
+    result = mt5.symbol_info_tick(symbol)
+    if result is None or not result.time:
+        raise mt5_failure(f"no tick from MT5 for {symbol}")
+    return result
+
+
+def rates(symbol, timeframe_name, count):
+    """Newest `count` rows, oldest first; raises on None and on zero rows."""
+    rows = mt5.copy_rates_from_pos(symbol, TIMEFRAMES[timeframe_name][0], 0, count)
+    if rows is None:
+        raise mt5_failure(f"MT5 returned no {timeframe_name} bars for {symbol}")
+    if len(rows) == 0:
+        raise mt5_failure(f"no {timeframe_name} history in the terminal for {symbol}")
+    return rows
+
+
+def symbols(pattern):
+    found = mt5.symbols_get(group=pattern)
+    if found is None:
+        raise mt5_failure(f"MT5 could not search symbols for {pattern}")
+    return found
