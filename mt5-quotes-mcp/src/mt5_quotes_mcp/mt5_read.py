@@ -131,11 +131,6 @@ def ensure_in_market_watch(symbol, info, sleep=time.sleep):
     return True
 
 
-def bars_follow_bid(info):
-    """True when the symbol's bars are built from Bid prices (chart mode Bid)."""
-    return info.chart_mode == mt5.SYMBOL_CHART_MODE_BID
-
-
 def tick(symbol):
     result = mt5.symbol_info_tick(symbol)
     if result is None or not result.time:

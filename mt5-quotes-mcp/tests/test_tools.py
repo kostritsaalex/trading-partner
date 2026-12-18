@@ -303,7 +303,6 @@ def test_weekend_history_passes(mt5):
     mt5.state.ticks["EURUSD"] = mt5.tick(utc(2026, 12, 18, 21, 59))
     result = make(now=utc(2026, 12, 20, 12)).get_bars("EURUSD", "H1", count=3)
     assert result["returned"] == 3
-    assert result["history_check"] == "newest bar matches the latest tick"
 
 
 @pytest.mark.parametrize("tick_lag, passes", [(H1 - 1, True), (H1, False)])
@@ -322,15 +321,6 @@ def test_h4_lag_is_two_bar_lengths(mt5, tick_lag, passes):
     mt5.state.ticks["EURUSD"] = mt5.tick(newest + tick_lag)
     result = make().get_bars("EURUSD", "H4", count=1)
     assert ("error" not in result) is passes
-
-
-def test_last_charted_symbol_skips_the_check(mt5):
-    mt5.state.symbols["EURUSD"].chart_mode = mt5.SYMBOL_CHART_MODE_LAST
-    rows(mt5, [utc(2026, 10, 26, 23)])
-    mt5.state.ticks.pop("EURUSD")
-    result = make().get_bars("EURUSD", "H1", count=1)
-    assert result["history_check"] == "skipped: bars follow Last prices"
-    assert calls(mt5, "symbol_info_tick") == []
 
 
 def test_no_tick_for_the_history_check(mt5):

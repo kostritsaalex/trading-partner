@@ -31,11 +31,11 @@ reach it and stay on TradingView. A remote transport is the follow-up story TP-U
 - **Sessions:** the MT5 Python API has no session data. `session` is always `"unknown"`. A
   quote older than 10 minutes comes back with `stale: true` and the sentence "market closed,
   in a session break or illiquid".
-- **Stale history:** MT5 can serve cached bars weeks old before its history syncs (seen once
-  in TP-US0744 step 3). For symbols whose chart follows Bid, `get_bars` compares the newest
-  bar with a fresh tick and answers "MT5 bars for <symbol> are not up to date yet; try again
-  in a few seconds" when the bar trails by two bar lengths and at least an hour. Symbols
-  charted by Last are not checked; `history_check` says which applied.
+- **Stale history:** the first bar read after an attach can come from MT5's cache, weeks old,
+  before the history syncs (TP-US0744 steps 3 and 5). `get_bars` compares the newest bar
+  with a fresh tick and answers "MT5 bars for <symbol> are not up to date yet; try again in a
+  few seconds" when the bar trails by two bar lengths and at least an hour. A second call is
+  normally current.
 - **Volume:** `tick_volume` counts ticks. Real volume is 0 for FX CFDs.
 - **Prices are broker CFD prices** (OANDA). Index CFDs differ from the cash index.
 

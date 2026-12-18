@@ -20,9 +20,6 @@ SYMBOL_TRADE_MODE_SHORTONLY = 2
 SYMBOL_TRADE_MODE_CLOSEONLY = 3
 SYMBOL_TRADE_MODE_FULL = 4
 
-SYMBOL_CHART_MODE_BID = 0
-SYMBOL_CHART_MODE_LAST = 1
-
 state = SimpleNamespace()
 
 
@@ -38,7 +35,7 @@ def reset():
         "EURUSD": SimpleNamespace(
             name="EURUSD", description="Euro vs US Dollar", digits=5, point=0.00001,
             trade_contract_size=100000.0, trade_mode=SYMBOL_TRADE_MODE_FULL,
-            select=True, visible=True, chart_mode=SYMBOL_CHART_MODE_BID),
+            select=True, visible=True),
     }
     state.ticks = {}
     state.rates = {}
