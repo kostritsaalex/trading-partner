@@ -71,9 +71,18 @@ timestamps is not verified (README, Measurements), so it does not prove the age 
 2026-12-18 on `OANDA:SPX500USD`, `OANDA:NAS100USD` and `CAPITALCOM:US500`. The one delayed feed
 measured lagged 10 minutes (`SP:SPX`, `delayed_streaming_600`; delays shorter than that are not
 ruled out), so an M1 bar of the same symbol that opened at most 2 minutes before the verdict
-stands in for `update_mode`; a swing's 15-minute age limit is too wide for this proof. Then write "symbol data: no data; feed live by M1 bar" in CHECKED. There is no bid/ask,
-so use the chart price and label the ratio `gross of spread`. Do not switch to another symbol for
-the quote.
+stands in for `update_mode` for this rating; a swing's 15-minute age limit is too wide for this
+proof. The bar proves the age bound, not the feed's update mode.
+- Only a symbol-specific "no data" answer opens this path. An OAuth, transport or other failed
+  call, or an explicit delayed `update_mode`, keeps the `SKILL.md` section 4 rule: UNRATED.
+- Fetch (or refresh) the M1 bar last, just before the verdict, so the research time does not age
+  it. Compare its open time with the actual verdict time.
+- CHECKED: "symbol data: no data. Same-symbol M1 open HH:MM Kyiv, age at most N s at verdict,
+  qualifies under the M1 rule. Update mode unavailable."
+- Use that bar's close as the market-now chart reference (`SKILL.md` section 5): ratio and fill
+  limit `gross of spread` (plus any other unseen costs), and a TAKE only on a fresh broker ask or
+  bid inside the interval with the trigger holding.
+- Do not switch to another symbol for the quote.
 
 ## Costs
 
