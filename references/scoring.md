@@ -10,7 +10,7 @@ Start from what the setup is, then apply caps.
 
 | Score | Use it when |
 |---|---|
-| 5 | Eligible; with the controlling trend or after a confirmed reversal; a clean level at entry; R:R to take 1 of 1.5 or more on the basis in `SKILL.md` section 5 (gross of costs you cannot see); no relevant high-impact release risk in the exposure window (see "Events"); nothing material in AGAINST beyond normal risk (a line that only names an unseen financing or commission cost, and the standing calendar-completeness line, are normal risk) |
+| 5 | Eligible; with the controlling trend or after a confirmed reversal; a clean level at entry; R:R to take 1 of 1.5 or more on the basis in `SKILL.md` section 5 (gross of costs you cannot see); no known relevant high-impact release in the exposure window (see "Events"); nothing material in AGAINST beyond normal risk (a line that only names an unseen financing or commission cost, the standing calendar-completeness line, and the unchecked-segment line of a missing calendar are normal risk). Missing calendar coverage alone leaves a 5 possible (Alex, 2026-12-18) |
 | 4 | Eligible and every cap clear, with minor issues you name in AGAINST |
 | 3 | A cap applies, or the setup needs a condition first; say the condition in "Take it?" |
 | 2 | Poor geometry or structure: R:R far below the floor, entry in the middle of a range, a stop with no structure behind it |
@@ -25,7 +25,7 @@ Apply every cap that fits; the lowest one wins.
   most 3. Unknown financing or commission does not cap; the ratio is labelled `gross of <costs>`
   (`SKILL.md`, section 5).
 - **Against the controlling trend without a confirmed reversal**: at most 3 (see "Trend").
-- **Importance-1 release in the exposure window** (see "Events"): at most 3, or WAIT.
+- **High-impact release in the exposure window** (ForexFactory `impact` High, see "Events"): at most 3, or WAIT.
 - **Supplied levels on the wrong side** (`SKILL.md`, section 5): no TAKE; usually 2.
 - **Chasing** is a flag, not a cap: if price has left the entry, check whether the trigger or the
   entry range still holds, and recompute R:R from the price available now. Past one third of the
@@ -52,7 +52,7 @@ Apply every cap that fits; the lowest one wins.
 
 ## Events
 
-- Check every relevant high-impact release (calendar `importance` 1) from the earliest possible fill to the last intended
+- Check every relevant high-impact release (ForexFactory `impact` High) from the earliest possible fill to the last intended
   exit, with its linked decision or press conference.
 - A release inside that window: at most 3 (WAIT), unless the plan names a deadline before the
   release, and before a linked press conference, by which the position is flat and any pending
@@ -61,9 +61,9 @@ Apply every cap that fits; the lowest one wins.
   lower.
 - After a release: a fresh rating with a fresh trigger and rechecked execution conditions, in any
   style. No holding through releases in v1. No fixed blackout minutes.
-- Check: hold a setup constant with R:R clearing 1.5 on the section 5 basis. A medium release
-  (`importance` 0) in the window leaves a 5 possible; the same release at `importance` 1 caps it
-  at 3.
+- Check: hold a setup constant with R:R clearing 1.5 on the section 5 basis. A `Medium` release
+  in the window leaves a 5 possible; the same release at `High` caps it at 3. A window ForexFactory
+  could not cover also leaves a 5 possible, with `(calendar not available)` on the VERDICT line.
 
 ## Example
 
@@ -103,8 +103,7 @@ AGAINST
 CHECKED
 - tv-get-symbol-data OANDA:EURUSD: close 1.08531, bid/ask snapshot 1.08530/1.08532, update_time 11:11:58 Kyiv (field not verified), retrieved 11:12:03 Kyiv, streaming
 - tv-get-ohlcv OANDA:EURUSD M1: latest bar opened 11:11 Kyiv, close 1.08531; M15, H4, D1: 150 bars each, last closed M15 bar opened 10:45 Kyiv
-- tv-get-economic-calendar EU/EUR, 2026-12-17 09:12 to 2026-12-18 22:00 UTC (the exposure window, to Friday's close), min_importance=0 (medium and high): status ok, verified empty (provider answer)
-- tv-get-economic-calendar US/USD, same window: status ok; US CPI 2026-12-18 13:30 UTC, high
+- ForexFactory weekly export (ff_calendar_thisweek.json), events dated 2026-12-13 to 2026-12-19, holds the exposure window 2026-12-17 09:12 to 2026-12-18 22:00 UTC (to Friday's close): EUR no High event; USD CPI 2026-12-18 13:30 UTC (08:30 US Eastern), High
 
 INVALIDATION
 An M15 close below 1.08390.

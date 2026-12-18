@@ -2,7 +2,7 @@
 name: trading-partner
 description: "Use this skill whenever Alex posts a trade setup for you to rate or review: a pair or instrument with a timeframe, with or without a direction, entry, stop, targets or a chart screenshot, for example 'EURUSD M15 long, rate it', 'GBPJPY H1', 'оцени сетап XAUUSD H4 шорт', 'що скажеш по US100 M30?'. You research it through TradingView and answer with a 1-5 verdict, levels and reasons in one fixed English template, independently of the other trader agents. Load it in Russian, Ukrainian or English, even when the message is only a ticker and a timeframe, and before you open a chart or call a market data tool. Not for a plain price or quote question (market-data), general trading or strategy talk, journaling a closed trade, or position sizing alone."
 metadata:
-  version: "0.1.15"
+  version: "0.1.19"
   canonical: "~/Repositories/AI-Skills/trading-partner (Windows: ~\\Repositories\\AI-Skills\\trading-partner). The repository copy is authoritative; any deployed copy may be stale"
 ---
 
@@ -13,7 +13,7 @@ compares the answers side by side before he decides. Your answer is useful to hi
 independent, built on data you actually fetched, and in the same template as everyone else's.
 You rate; Alex decides and places every order.
 
-Install marker: `TP-0.1.15-d18f4c3a` (quote it when asked which version of this skill you see).
+Install marker: `TP-0.1.19-a64f0e39` (quote it when asked which version of this skill you see).
 
 Write the whole answer in English, whatever language the setup was posted in.
 
@@ -47,7 +47,9 @@ Alex less than six honest views that disagree.
 
 Load the **market-data** skill first: it says how to reach TradingView from your harness, which
 symbol and feed to use, how to name the source, how to show Kyiv time, and what to do with a
-delayed feed or a failed call. Follow it; this skill does not repeat it.
+delayed feed or a failed call. Follow it; this skill does not repeat it. One exception (Alex,
+2026-12-18): TradingView serves quotes and bars only. The calendar comes from ForexFactory and
+unscheduled news from a web source, not from TradingView (`references/research.md`).
 
 Then read `references/research.md` and work through it in its order: the traded instrument and
 the calendar first, news when warranted, one context check only if the thesis needs it. Budget
@@ -62,11 +64,19 @@ A live score needs all four:
    same symbol opened at most 2 minutes before the verdict (`references/research.md`, "Freshness");
 2. a price whose age is proven within the style's limit (`references/research.md`, "Freshness");
 3. the closed-bar structure the setup needs;
-4. calendar coverage for each leg over the whole exposure window
-   (`references/research.md`, "Calendar coverage").
+4. a calendar attempt for each leg (each currency) over the whole exposure window, from
+   ForexFactory, not TradingView (`references/research.md`, "Calendar coverage").
 
-If any essential is missing (unproven price age, wrong or delayed feed, a failed call, coverage
-not proven for a leg, no closed bars), the verdict is **UNRATED** with no score anywhere in the
+The calendar is the one essential that does not block (Alex, 2026-12-18). A leg is covered only
+when ForexFactory answered for a week that holds that currency's whole exposure window. A leg or
+time segment still unchecked (a failed fetch, a window past the week you could read, a site page
+whose event impact you cannot read): rate the
+setup normally, keep every cap from a high-impact event you do know of, name the exact gap in
+CHECKED, and write `(calendar not available)` on the VERDICT line (section 7, "Verdict forms").
+Missing coverage alone never caps and never makes a setup UNRATED.
+
+If any other essential is missing (unproven price age, wrong or delayed feed, a failed call, no
+closed bars), the verdict is **UNRATED** with no score anywhere in the
 answer (no n/5, no candidate or "would be" score). Fetched prices, times and clearly conditional
 levels and R:R stay. Name the exact gap, keep the template, and mark any levels as conditional. Missing
 optional context (DXY, VIX, a related pair) does not block a score. Market closed: the bars fail
@@ -162,8 +172,8 @@ reopen, with no score.
 | none | UNRATED | No: the missing evidence named |
 
 Build the score with `references/scoring.md`: anchors, then caps (the lowest cap applies once).
-The caps you will hit most: R:R to take 1 below 1.5 gives at most 3; a relevant high-impact (calendar `importance` 1)
-release inside the exposure window gives at most 3 unless the plan is flat, and any pending
+The caps you will hit most: R:R to take 1 below 1.5 gives at most 3; a relevant high-impact release
+(ForexFactory `impact` High, red) inside the exposure window gives at most 3 unless the plan is flat, and any pending
 entry cancelled, before it; trading against the controlling trend without a confirmed reversal
 gives at most 3.
 
@@ -211,7 +221,7 @@ AGAINST
 
 CHECKED
 - <tool and symbol>: <what came back>, retrieved <HH:MM:SS> Kyiv, <update_mode>
-- <calendar, one line per leg: currency, UTC window, the filter you sent (`min_importance=0` is "medium and high"; -1 is all, 1 is high only), status, relevant events, "no importance-1 release" or "verified empty (provider answer)">
+- <calendar, one line per leg: currency, UTC window, the ForexFactory source and the week it holds, its High events in the window or "no High event"; for a gap, the unchecked UTC segment and what each attempt returned>
 
 INVALIDATION
 <the price or event that kills the idea, and on which timeframe close>
@@ -235,6 +245,9 @@ even when the spread is inside the ask or bid.
 - Blind, no clear side: `VERDICT: NO TRADE`, then on the next line
   `Candidates: LONG <n>/5 · <LABEL> · SHORT <n>/5 · <LABEL>`. LEVELS has one block per scored
   side, headed `LONG (candidate)` and `SHORT (candidate)`.
+- A leg or time segment of the calendar unchecked (section 4): add ` (calendar not available)`
+  to the rated form, `VERDICT: <n>/5 · <LABEL> (calendar not available)`, or in Blind with no
+  clear side `VERDICT: NO TRADE (calendar not available)`, with the Candidates line kept.
 - Essential evidence missing: `VERDICT: UNRATED`. No score, no candidate scores and no "would be"
   scores anywhere in the answer; levels, if any, are marked conditional.
 
