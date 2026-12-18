@@ -35,8 +35,11 @@ class _Unproven(Exception):
         self.retry = retry
 
 
-def side_times(snapshot, rows, bid_flag, ask_flag):
-    """Side times at or before snapshot.time_msc (T), or the reason they are unproven."""
+def side_times(snapshot, rows, bid_flag, ask_flag, digits):
+    """Side times at or before snapshot.time_msc (T), or the reason they are unproven.
+
+    digits: the symbol's price digits, for the same-mid comparison.
+    """
     t = int(snapshot.time_msc)
     if len(rows) == 0 or max(int(row["time_msc"]) for row in rows) < t:
         return SideTimes(reason=HISTORY_ENDS, retry=True)
@@ -44,7 +47,23 @@ def side_times(snapshot, rows, bid_flag, ask_flag):
         return SideTimes(bid_msc=_side_time(snapshot, rows, t, "bid", bid_flag),
                          ask_msc=_side_time(snapshot, rows, t, "ask", ask_flag))
     except _Unproven as unproven:
+        if _same_mid_at_t(snapshot, rows, t, bid_flag | ask_flag, digits):
+            return SideTimes(bid_msc=t, ask_msc=t)
         return SideTimes(reason=unproven.reason, retry=unproven.retry)
+
+
+def _same_mid_at_t(snapshot, rows, t, both_flags, digits):
+    """Plan 11.3 same mid (Alex 14:43:08Z, option E). On US500 and US100 the BID+ASK row at T
+    sat a fixed step inside a snapshot that flagged both sides (step 8 run 5); the source of
+    the step is not established. Only a snapshot flagging both sides qualifies, and only a
+    row at T carrying both bits whose two side gaps are equal at the symbol's digits.
+    """
+    if int(snapshot.flags) & both_flags != both_flags:
+        return False
+    return any(int(row["time_msc"]) == t and int(row["flags"]) & both_flags == both_flags
+               and round(float(row["bid"]) - snapshot.bid, digits)
+               == round(snapshot.ask - float(row["ask"]), digits)
+               for row in rows)
 
 
 def _side_time(snapshot, rows, t, side, flag):

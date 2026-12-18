@@ -303,6 +303,47 @@ def test_no_side_change_in_the_hour_is_unverified(mt5):
     assert len(calls(mt5, "copy_ticks_range")) == 1
 
 
+HIGH = 1024   # the extra bit OANDA sets on every row (step 8: flags 1030 and 1032)
+
+
+def test_both_flagged_snapshot_with_the_same_mid_as_the_row_at_t_is_verified(mt5):
+    # Plan 11.3 same mid (Alex option E): step 8 run 5, US500 shape. The snapshot is one
+    # step wider on each side than the BID+ASK row at T; the LAST row has other prices.
+    snapshot(mt5, HIGH | BID | ASK, bid=1.09999, ask=1.10013, history=[
+        (T - 60_000, 1.1, 1.10012, HIGH | BID | ASK),
+        (T, 1.10005, 1.10017, HIGH | LAST), (T, 1.1, 1.10012, HIGH | BID | ASK)])
+    result = make().get_tick("EURUSD")
+    assert result["pair_verified"] is True
+    assert result["bid_time_utc"] == result["ask_time_utc"] == result["time_utc"] == iso(T)
+    assert len(calls(mt5, "copy_ticks_range")) == 1
+
+
+def test_both_flagged_snapshot_with_another_mid_is_unverified_after_one_reread(mt5):
+    snapshot(mt5, BID | ASK, bid=1.09999, ask=1.10012, history=[
+        (T, 1.1, 1.10012, BID | ASK)])
+    result = make().get_tick("EURUSD")
+    assert result["pair_verified"] is False
+    assert result["pair_reason"] == "snapshot and history disagree"
+    assert len(calls(mt5, "copy_ticks_range")) == 2
+
+
+def test_same_mid_on_a_last_row_only_is_unverified(mt5):
+    snapshot(mt5, BID | ASK, bid=1.09999, ask=1.10013, history=[
+        (T, 1.1, 1.10012, LAST), (T, 1.10003, 1.10015, BID | ASK)])
+    result = make().get_tick("EURUSD")
+    assert result["pair_verified"] is False
+    assert result["pair_reason"] == "snapshot and history disagree"
+
+
+def test_one_sided_snapshot_with_an_offset_is_unverified(mt5):
+    # The same-mid rule needs a snapshot that flags both sides.
+    snapshot(mt5, BID, bid=1.09999, ask=1.10013, history=[
+        (T - 60_000, 1.09999, 1.10013, BID | ASK), (T, 1.1, 1.10012, BID | ASK)])
+    result = make().get_tick("EURUSD")
+    assert result["pair_verified"] is False
+    assert result["pair_reason"] == "snapshot and history disagree"
+
+
 @pytest.mark.parametrize("bid, ask", [(0.0, 1.10012), (1.1, 0.0), (1.1, 1.09)])
 def test_zero_or_crossed_pair_is_an_error(mt5, bid, ask):
     snapshot(mt5, BID | ASK, bid=bid, ask=ask, history=[(T, bid, ask, BID | ASK)])

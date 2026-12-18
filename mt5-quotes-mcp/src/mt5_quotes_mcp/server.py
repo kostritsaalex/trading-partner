@@ -125,7 +125,7 @@ class Tools:
                 account = self._connected_account()
                 info, added = self._symbol_ready(name, account)
                 try:
-                    tick, sides = self._read_quote(name)
+                    tick, sides = self._read_quote(name, info.digits)
                     tick_utc = self._utc_msc(tick.time_msc)
                     bid_utc = ask_utc = None
                     if sides.reason is None:
@@ -166,22 +166,22 @@ class Tools:
         return self._respond(work)
 
     @staticmethod
-    def _read_quote(symbol):
+    def _read_quote(symbol, digits):
         """Snapshot and side times (plan 11.3); one re-read when the reason may clear."""
-        tick, sides = Tools._read_quote_once(symbol)
+        tick, sides = Tools._read_quote_once(symbol, digits)
         if sides.retry:
-            tick, sides = Tools._read_quote_once(symbol)
+            tick, sides = Tools._read_quote_once(symbol, digits)
         return tick, sides
 
     @staticmethod
-    def _read_quote_once(symbol):
+    def _read_quote_once(symbol, digits):
         tick = mt5_read.tick(symbol)
         if tick.bid <= 0 or tick.ask <= 0 or tick.ask < tick.bid:
             raise ToolError(f"MT5 has no valid bid/ask for {symbol}", bid=tick.bid, ask=tick.ask)
         t_s = int(tick.time_msc) // 1000
         rows = mt5_read.tick_history(symbol, t_s - PAIR_LOOKBACK_S, t_s + PAIR_LOOKAHEAD_S)
         return tick, quotepair.side_times(tick, rows, mt5_read.TICK_FLAG_BID,
-                                          mt5_read.TICK_FLAG_ASK)
+                                          mt5_read.TICK_FLAG_ASK, digits)
 
     def _utc_msc(self, raw_msc):
         raw_msc = int(raw_msc)

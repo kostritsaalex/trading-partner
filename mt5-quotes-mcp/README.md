@@ -45,7 +45,10 @@ reach it and stay on TradingView. A remote transport is the follow-up story TP-U
   `get_tick` reads the tick history for the hour before the snapshot and takes, per side, the
   last change at or before it: the snapshot's own time only for a side the snapshot flags, else
   the newest change strictly before it. Rows after the snapshot never count. `time_utc` and
-  `age_seconds` are the older side. When the history does not reach the snapshot or disagrees
+  `age_seconds` are the older side. On US500 and US100 the BID+ASK history row sits a fixed
+  step inside the snapshot on each side (step 8); a snapshot that flags both sides therefore
+  also verifies against a row at its time with both side bits and the same mid (equal gaps at
+  the symbol's digits). When the history does not reach the snapshot or disagrees
   with it, the server reads once more; if that fails, or a side did not change in the hour, the
   answer has `pair_verified: false`, `pair_reason`, no `spread_points` and `time_utc` null.
   `tick_time_utc` is the snapshot time and never proves a quote's age. A bid or ask of zero or
