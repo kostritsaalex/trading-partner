@@ -2,7 +2,7 @@
 name: trading-partner
 description: "Use this skill whenever Alex posts a trade setup for you to rate or review: a pair or instrument with a timeframe, with or without a direction, entry, stop, targets or a chart screenshot, for example 'EURUSD M15 long, rate it', 'GBPJPY H1', 'оцени сетап XAUUSD H4 шорт', 'що скажеш по US100 M30?'. You research it through TradingView and answer with a 1-5 verdict, levels and reasons in one fixed English template, independently of the other trader agents. Load it in Russian, Ukrainian or English, even when the message is only a ticker and a timeframe, and before you open a chart or call a market data tool. Not for a plain price or quote question (market-data), general trading or strategy talk, journaling a closed trade, or position sizing alone."
 metadata:
-  version: "0.1.19"
+  version: "0.1.20"
   canonical: "~/Repositories/AI-Skills/trading-partner (Windows: ~\\Repositories\\AI-Skills\\trading-partner). The repository copy is authoritative; any deployed copy may be stale"
 ---
 
@@ -13,7 +13,7 @@ compares the answers side by side before he decides. Your answer is useful to hi
 independent, built on data you actually fetched, and in the same template as everyone else's.
 You rate; Alex decides and places every order.
 
-Install marker: `TP-0.1.19-a64f0e39` (quote it when asked which version of this skill you see).
+Install marker: `TP-0.1.20-870f24f5` (quote it when asked which version of this skill you see).
 
 Write the whole answer in English, whatever language the setup was posted in.
 
@@ -75,8 +75,14 @@ setup normally, keep every cap from a high-impact event you do know of, name the
 CHECKED, and write `(calendar not available)` on the VERDICT line (section 7, "Verdict forms").
 Missing coverage alone never caps and never makes a setup UNRATED.
 
-If any other essential is missing (unproven price age, wrong or delayed feed, a failed call, no
-closed bars), the verdict is **UNRATED** with no score anywhere in the
+**MT5 fallback (TP-US0744).** When TradingView answers the traded symbol with an auth failure, a
+quota failure or no data, try the mt5-quotes tools before UNRATED, if your harness has them
+(`references/research.md`, "MT5 fallback"). A fresh MT5 tick of the broker symbol then stands in
+for items 1 and 2, and MT5 closed bars for item 3 (M1 to D1). Name the TradingView failure in
+CHECKED either way.
+
+If any other essential is still missing (unproven price age, wrong or delayed feed, a failed call
+with no MT5 answer, no closed bars), the verdict is **UNRATED** with no score anywhere in the
 answer (no n/5, no candidate or "would be" score). Fetched prices, times and clearly conditional
 levels and R:R stay. Name the exact gap, keep the template, and mark any levels as conditional. Missing
 optional context (DXY, VIX, a related pair) does not block a score. Market closed: the bars fail
@@ -238,6 +244,9 @@ even when the spread is inside the ask or bid.
   opened <HH:MM> Kyiv, age at most <n> min, limit <15 | 5> min)`. Add the snapshot when you have
   it: `; bid/ask snapshot <bid>/<ask>, time not verified`.
 - Verified quote (scalp): `<bid>/<ask> at review (<source>, quoted <HH:MM:SS> Kyiv, spread <n>)`.
+- MT5 fallback quote: `<bid>/<ask> at review (MT5 broker CFD feed, <account server>, <broker
+  symbol>, fallback, quoted <HH:MM:SS> Kyiv, spread <ask − bid in price>)`. The spread cost is
+  ask minus bid in price; `spread_points` is never deducted as a price.
 - No proven age: `<price> at review (<symbol>, age unproven)`, and the verdict is UNRATED.
 
 **Verdict forms.**

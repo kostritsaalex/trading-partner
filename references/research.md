@@ -109,7 +109,8 @@ ruled out), so an M1 bar of the same symbol that opened at most 2 minutes before
 stands in for `update_mode` for this rating; a swing's 15-minute age limit is too wide for this
 proof. The bar proves the age bound, not the feed's update mode.
 - Only a symbol-specific "no data" answer opens this path. An OAuth, transport or other failed
-  call, or an explicit delayed `update_mode`, keeps the `SKILL.md` section 4 rule: UNRATED.
+  call, or an explicit delayed `update_mode`, keeps the `SKILL.md` section 4 rule.
+- When this path fails too (no qualifying M1 bar), go to "MT5 fallback" below before UNRATED.
 - Fetch (or refresh) the M1 bar last, just before the verdict, so the research time does not age
   it. Compare its open time with the actual verdict time.
 - CHECKED: "symbol data: no data. Same-symbol M1 open HH:MM Kyiv, age at most N s at verdict,
@@ -119,6 +120,29 @@ proof. The bar proves the age bound, not the feed's update mode.
   deducted, and a TAKE only on a fresh broker ask or
   bid inside the interval with the trigger holding.
 - Do not switch to another symbol for the quote.
+
+## MT5 fallback
+
+Alex's own MT5 terminal, through the read-only mt5-quotes MCP tools (`get_tick`, `get_bars`,
+`get_symbol_info`, `search_symbols`, `status`; TP-US0744). Only on his PC, and only while MT5
+runs; cloud agents do not have it.
+
+- **When.** TradingView answers the traded symbol with an auth failure, a quota failure or no
+  data (after the "No screener data" path, when that applies). Order: TradingView, then MT5, then
+  UNRATED. UNRATED stays when MT5 fails too (any `error` in its answer). Name the TradingView
+  failure in CHECKED in every case.
+- **Symbol.** MT5 uses the broker's names: `search_symbols` first (on Alex's account
+  `EURUSD.sml`, `XAUUSD.sml`, `US500`, `US100`). Index CFD prices differ from the cash index; say
+  so when you compare with an index level.
+- **Quote.** `get_tick` gives `bid`, `ask` and `time_utc`. A tick whose `time_utc` is inside the
+  style's age limit at verdict time is a verified quote, scalp included: the price form is "MT5
+  fallback quote" in `SKILL.md` section 7. `stale: true` (over 10 minutes) fails every limit.
+- **Bars.** `get_bars` serves M1, M5, M15, M30, H1, H4 and D1, closed bars only by default;
+  `time_utc` is the bar open. Weekly bars are not served: a weekly level still needs TradingView.
+  "not up to date yet" means MT5 served old cached bars: call again once after a few seconds.
+- **Costs.** Spread = ask minus bid, in price. `spread_points` is never deducted as a price.
+- **Label.** In CHECKED and the price line: "MT5 broker CFD feed, <account server>, <broker
+  symbol>, fallback".
 
 ## Costs
 

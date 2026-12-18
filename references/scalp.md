@@ -9,8 +9,9 @@ timeframes, the price evidence and the event window.
   two. Structure, levels and R:R as in `SKILL.md`, section 5, with a structural stop; no fixed pip
   stop.
 - **Price evidence.** A verified execution quote: a `bid` and `ask` pair with the time it was
-  quoted, from one source, at the decision, with the spread computed from that pair. Today that
-  means a quote Alex supplies from his broker (text or a screenshot with the time). A TradingView
+  quoted, from one source, at the decision, with the spread computed from that pair. That means
+  a quote Alex supplies from his broker (text or a screenshot with the time), or an MT5 tick
+  inside the limit when TradingView has failed (`references/research.md`, "MT5 fallback"). A TradingView
   `bid`/`ask` does not qualify until it is verified which field `update_time` timestamps (README,
   Open items). There is no bar-reference fallback for scalp.
   - No verified execution quote or spread: **UNRATED**, no score, the gap named, and say what
